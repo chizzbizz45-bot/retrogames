@@ -44,7 +44,10 @@ existing edits unless asked.
 - **Short hook:** the intro is under 3s and shows the logo over the game's own attract
   scene; never pad it.
 
-## Alternate style: "beauty of" (games/brawl-beauty)
+## Alternate style: "beauty of" (games/brawl-beauty, games/galaxy-beauty)
+The owner called `games/galaxy-beauty` the best edit so far: copy its edit.json as the
+template for new "beauty of" edits (strict cutscene/gameplay alternation, 4K longplay chunks,
+lower `fit` on every two-subject shot, a calm establishing shot as the finale).
 Made from a reference TikTok the owner liked (@axroneditsss, "the beauty of super
 smash bros brawl"). Use it when asked for that feel; the house style above stays the default.
 - About half cinematic scenes (cutscenes/opening movie/trailer), half real gameplay,
