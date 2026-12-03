@@ -13,6 +13,9 @@ in the house style below, then send the owner the MP4.
 - **No voice lines.** Music only.
 - Music: the game's own upbeat soundtrack. Pick the window so the strongest
   drop (a big rise in loudness, at a strong onset) lands at `pre_drop`.
+  The drop is where the **main melody comes in**, not the first swell before it: check the
+  bands (bass/mid/high) and pick the onset where the high band jumps (Galaxy: the owner heard
+  the drop 1.2s after the loudness rise).
 - Footage: **mostly real gameplay**. One or two iconic trailer shots are welcome,
   usually at the start, plus a trailer "group shot" as the finale.
 - **Framing: never cut off a subject.** When a shot has more than one focus (two
