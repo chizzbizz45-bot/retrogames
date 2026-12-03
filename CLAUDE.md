@@ -27,6 +27,23 @@ in the house style below, then send the owner the MP4.
   fades out (`end_fade`, `black_hold`, `music_fade`).
 - AI upscaling on (`upscale: "anime"`) for anything below about 900px tall.
 
+## Lessons from reference edits (apply to every new edit)
+Details per video are in `references/`. When the owner sends a new reference, analyze it
+(`tools/analyze_ref.py`), add a file there and fold the takeaways in here; don't redo
+existing edits unless asked.
+- **Cut a hair early:** set `cut_lead: 0.05` in new edit.json files. Pro edits cut
+  2–3 frames before the beat so the cut *feels* on it.
+- **Impact on the cut:** choose each clip's `t` so its peak action (the hit, the punch,
+  the landing, the explosion) happens in the first ~0.2s of the clip.
+- **Variety:** for games made of modes/minigames/tracks/stages, one per clip, and never
+  two neighbouring clips from the same one.
+- **Optional one-beat burst:** 4–8 one-beat clips at the music's peak before the finale
+  builds energy. Keep the rest at 2–4 beats (the owner asked for a calmer pace overall).
+- **Payoff ending:** a gameplay payoff (K.O., strike, "YOU WIN", race finish) or the
+  full-cast group shot makes the best last clip before the fade to black.
+- **Short hook:** the intro is under 3s and shows the logo over the game's own attract
+  scene; never pad it.
+
 ## Alternate style: "beauty of" (games/brawl-beauty)
 Made from a reference TikTok the owner liked (@axroneditsss, "the beauty of super
 smash bros brawl"). Use it when asked for that feel; the house style above stays the default.

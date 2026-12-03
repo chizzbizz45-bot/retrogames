@@ -65,6 +65,9 @@ def beat_grid():
             continue
         near = strong[np.abs(strong - bt) < 0.09]
         grid.append(float(near[np.argmin(np.abs(near - bt))]) if len(near) else float(bt))
+    # cut a hair before each beat (not the drop): editors do this so cuts feel exactly on it
+    lead = CFG.get("cut_lead", 0.0)
+    grid = [grid[0]] + [g - lead for g in grid[1:]]
     period = float(np.median(np.diff(grid)))
     while len(grid) < 200:
         grid.append(grid[-1] + period)
