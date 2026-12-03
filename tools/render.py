@@ -59,6 +59,7 @@ def beat_grid():
     st = env[librosa.time_to_frames(on, sr=sr, hop_length=hop)]
     strong = on[st > np.percentile(st, 55)]
     grid = [pre]
+    pre_beats = [float(bt) for bt in beats if bt < pre - 0.1]
     for bt in beats:
         if bt < pre + 0.2:
             continue
@@ -67,7 +68,7 @@ def beat_grid():
     period = float(np.median(np.diff(grid)))
     while len(grid) < 200:
         grid.append(grid[-1] + period)
-    return grid, period
+    return grid, period, pre_beats
 
 
 # ---------------------------------------------------------------- disc artwork
@@ -147,7 +148,8 @@ def disc_sheen(size):
 
 # ---------------------------------------------------------------- intro frames
 class Intro:
-    def __init__(self):
+    def __init__(self, pre_beats=()):
+        self.pre_beats = list(pre_beats)
         self.ds = int(W * 0.86)
         self.disc = np.array(make_disc(self.ds)).astype(np.float32) / 255
         self.sheen = disc_sheen(self.ds).astype(np.float32) / 255
@@ -207,7 +209,13 @@ class Intro:
         # title logo zooming toward the screen
         if t >= self.t_logo:
             k = (t - self.t_logo) / (pre - self.t_logo)
-            ls = 0.62 + 0.42 * ease_out(min(k * 1.2, 1)) + 0.10 * k
+            steps = [b for b in self.pre_beats if b > self.t_logo + 0.1]
+            if CFG["intro"].get("logo_steps") and steps:
+                # jump closer on each beat (eased over ~0.12s), like a zoom keyed to the music
+                done = sum(ease_out((t - b) / 0.12) for b in steps if t >= b)
+                ls = 0.62 + 0.48 * done / len(steps)
+            else:
+                ls = 0.62 + 0.42 * ease_out(min(k * 1.2, 1)) + 0.10 * k
             pop = 1 + 0.25 * max(0, 1 - (t - self.t_logo) / 0.12)
             lw = int(W * 0.9 * ls * pop)
             lg = self.logo.resize((lw, int(self.logo.height * lw / self.logo.width)), Image.LANCZOS)
@@ -373,10 +381,83 @@ def clip_fx(frame, i, n, c):
     return f
 
 
+def grade(f):
+    """Optional look from edit.json "grade": soft bloom, lifted blacks, warm tint."""
+    g = CFG.get("grade")
+    if not g:
+        return f
+    glow = g.get("glow", 0)
+    if glow:
+        hi = np.clip((f - 0.55) / 0.45, 0, 1)
+        bl = cv2.GaussianBlur(hi, (0, 0), W * 0.018)
+        f = 1 - (1 - f) * (1 - bl * glow)
+    warm = g.get("warm", 0)
+    if warm:
+        f = f * np.array([1 + warm * 0.6, 1.0, 1 - warm], np.float32)
+    lift = g.get("lift", 0)
+    if lift:
+        f = lift * np.array([1.0, 0.92, 0.85], np.float32) + f * (1 - lift)
+    return np.clip(f, 0, 1)
+
+
+_label_cache = {}
+
+
+def label_layer(text):
+    """Big letter-spaced serif title (e.g. a character name), as an RGBA float layer."""
+    if text not in _label_cache:
+        st = CFG.get("label_style", {})
+        size = int(W * st.get("size", 0.2))
+        font = ImageFont.truetype(st.get("font", "/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf"), size)
+        space = int(size * st.get("spacing", 0.06))
+        widths = [font.getbbox(ch)[2] - font.getbbox(ch)[0] for ch in text]
+        tw = sum(widths) + space * (len(text) - 1)
+        im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        x, y = (W - tw) // 2, int(H * st.get("y", 0.72)) - size // 2
+        for ch, w in zip(text, widths):
+            d.text((x - font.getbbox(ch)[0], y), ch, font=font, fill=(255, 255, 255, 255))
+            x += w + space
+        a = np.array(im).astype(np.float32) / 255
+        sh = cv2.GaussianBlur(a[..., 3], (0, 0), size * 0.08)
+        _label_cache[text] = (a, sh)
+    return _label_cache[text]
+
+
+def draw_label(f, text, t_in, dur):
+    """Fade the label in with a slight settle, hold, fade out before the clip ends."""
+    a, sh = label_layer(text)
+    k = min(1, t_in / 0.18) * min(1, max(0, (dur - t_in) / 0.15))
+    if k <= 0:
+        return f
+    op = CFG.get("label_style", {}).get("opacity", 0.9)
+    s = 1 + 0.06 * (1 - ease_out(t_in / 0.35))
+    if s != 1:
+        M = cv2.getRotationMatrix2D((W / 2, H * 0.72), 0, s)
+        a = cv2.warpAffine(a, M, (W, H))
+        sh = cv2.warpAffine(sh, M, (W, H))
+    f = f * (1 - 0.35 * k * sh)[..., None]
+    al = a[..., 3:] * k * op
+    return f * (1 - al) + a[..., :3] * al
+
+
+def blend_cut(fa, fb, w):
+    """Soft dissolve from fa to fb (w 0..1): crossfade with a blur and push that peak mid-way."""
+    w = w * w * (3 - 2 * w)
+    peak = 1 - abs(2 * w - 1)
+    if peak > 0.05:
+        sig = W * 0.006 * peak
+        fa = cv2.GaussianBlur(fa, (0, 0), sig)
+        fb = cv2.GaussianBlur(fb, (0, 0), sig)
+        M = cv2.getRotationMatrix2D((W / 2, H / 2), 0, 1 + 0.05 * w)
+        fa = cv2.warpAffine(fa, M, (W, H), borderMode=cv2.BORDER_REFLECT)
+    return fa * (1 - w) + fb * w
+
+
 # ---------------------------------------------------------------- main
 def main():
     pre = CFG["pre_drop"]
-    grid, period = beat_grid()
+    grid, period, pre_beats = beat_grid()
     # lay clips on beats
     segs, bi = [], 0
     for c in CFG["clips"]:
@@ -393,7 +474,27 @@ def main():
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                             "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "17",
                             "-pix_fmt", "yuv420p", vtmp], stdin=subprocess.PIPE)
-    intro = Intro()
+    intro = Intro(pre_beats)
+    tr = CFG.get("transition") or {}
+    ov = tr.get("dur", 0.2) if tr.get("type") == "dissolve" else 0  # centred on the beat
+    ovf = int(round(ov * FPS)) + 2
+    nlen = []
+    for si, (a, b, c) in enumerate(segs):
+        nlen.append(int(round((b - a) * FPS)) + (int(round((total - last_end) * FPS)) + 2 if si == len(segs) - 1 else 0))
+
+    def clip(si):
+        if si not in cache:
+            for k in [k for k in cache if abs(k - si) > 1]:
+                del cache[k]
+            cache[si] = read_clip(segs[si][2], nlen[si] + ovf)
+        return cache[si]
+
+    def seg_frame(si, t):
+        a, b, c = segs[si]
+        fr = clip(si)
+        i = min(max(int(round((t - a) * FPS)), 0), len(fr) - 1)
+        return clip_fx(fr[i], i, nlen[si], c)
+
     nframes = int(round(total * FPS))
     fade = CFG.get("end_fade", 0.6)
     afade = CFG.get("music_fade", 1.8)
@@ -401,17 +502,19 @@ def main():
     for fi in range(nframes):
         t = fi / FPS
         if t < pre:
-            f = intro.frame(t)
+            f = grade(intro.frame(t))
         else:
             for si, (a, b, c) in enumerate(segs):
                 if a <= t < b or si == len(segs) - 1:
                     break
-            n = int(round((b - a) * FPS)) + (int(round((total - last_end) * FPS)) + 2 if si == len(segs) - 1 else 0)
-            if si not in cache:
-                cache.clear()
-                cache[si] = read_clip(c, n)
-            i = min(int(round((t - a) * FPS)), len(cache[si]) - 1)
-            f = clip_fx(cache[si][i], i, n, c)
+            f = seg_frame(si, t)
+            if ov and si + 1 < len(segs) and t >= b - ov / 2:      # dissolve into the next clip
+                f = blend_cut(f, seg_frame(si + 1, b), (t - (b - ov / 2)) / ov)
+            elif ov and si > 0 and t < a + ov / 2:                  # finish the dissolve from the previous clip
+                f = blend_cut(seg_frame(si - 1, t), f, (t - (a - ov / 2)) / ov)
+            f = grade(f)
+            if c.get("label"):
+                f = draw_label(f, c["label"], t - a, b - a)
             # the drop: big white flash out of the intro
             if t - pre < 0.2:
                 f = f + (1 - f) * (1 - (t - pre) / 0.2)
