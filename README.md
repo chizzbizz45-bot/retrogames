@@ -35,6 +35,7 @@ For quick drafts, add `--preview` (half resolution) and/or `--no-ai` (no upscali
 | `tools/fetch.py` | Downloads the sources and cuts the logo out of a trailer frame |
 | `tools/shots.py` | Shot detection and contact sheets for picking clips |
 | `tools/crop_check.py` | Previews each clip's 9:16 crop before rendering |
+| `tools/analyze_ref.py` | Breaks down a reference edit you like: cut timing vs beats, pace, frame grid (notes go in `references/`) |
 | `tools/transcribe.py` | Local Whisper transcription (to find voice lines) |
 | `tools/logo_matte.py` | Cuts a glowing logo out of a dark video frame |
 | `tools/upscale.py` | Real-ESRGAN 4× upscaling on the CPU |
