@@ -1,0 +1,176 @@
+{
+ "name": "galaxy_beauty",
+ "game": "Super Mario Galaxy",
+ "fps": 30,
+ "music": {
+  "file": "music/gusty_garden.mp3",
+  "drop": 96.77,
+  "gain": 1.0,
+  "bpm": 152
+ },
+ "pre_drop": 2.8,
+ "intro": {
+  "logo_in": 0.75,
+  "rush": 2.25,
+  "logo_steps": true
+ },
+ "intro_bg": [
+  10,
+  14,
+  40
+ ],
+ "voice": null,
+ "logo": "art/logo_final.png",
+ "disc": {
+  "label": "#f5f5f5",
+  "platform": "Wii",
+  "small_print": "NINTENDO  RVL-RMGE-USA"
+ },
+ "crops": {},
+ "end_fade": 0.6,
+ "clips": [
+  {
+   "src": "src/lp4k/lp_174.mp4",
+   "t": 7.6,
+   "beats": 3,
+   "x": 0.5,
+   "fx": "push",
+   "note": "cutscene: airships over the castle"
+  },
+  {
+   "src": "src/lp4k/lp_1092.mp4",
+   "t": 3.2,
+   "beats": 3,
+   "x": 0.5,
+   "fx": "push",
+   "note": "gameplay: Good Egg flowers"
+  },
+  {
+   "src": "src/lp4k/lp_272.mp4",
+   "t": 3.0,
+   "beats": 3,
+   "x": 0.5,
+   "fx": "push",
+   "note": "cutscene: Bowser's UFO tractor beam"
+  },
+  {
+   "src": "src/lp4k/lp_14080.mp4",
+   "t": 2.0,
+   "beats": 3,
+   "x": 0.5,
+   "fx": "push",
+   "note": "gameplay: Gusty Garden"
+  },
+  {
+   "src": "src/lp4k/lp_332.mp4",
+   "t": 4.0,
+   "beats": 3,
+   "x": 0.5,
+   "fx": "push",
+   "note": "cutscene: the castle torn into space",
+   "fit": 0.5
+  },
+  {
+   "src": "src/lp4k/lp_9787.mp4",
+   "t": 5.0,
+   "beats": 3,
+   "x": 0.5,
+   "fx": "push",
+   "note": "gameplay: Beach Bowl waterfall",
+   "fit": 0.5
+  },
+  {
+   "src": "src/lp4k/lp_384.mp4",
+   "t": 6.5,
+   "beats": 3,
+   "x": 0.5,
+   "fx": "push",
+   "note": "cutscene: Mario and a Luma",
+   "fit": 0.45
+  },
+  {
+   "src": "src/lp4k/lp_22801.mp4",
+   "t": 4.5,
+   "beats": 3,
+   "x": 0.5,
+   "fx": "push",
+   "note": "gameplay: Toy Time"
+  },
+  {
+   "src": "src/lp4k/lp_553.mp4",
+   "t": 6.6,
+   "beats": 3,
+   "x": 0.5,
+   "fx": "push",
+   "note": "cutscene: Rosalina appears",
+   "fit": 0.5
+  },
+  {
+   "src": "src/lp4k/lp_29540.mp4",
+   "t": 2.0,
+   "beats": 3,
+   "x": 0.5,
+   "fx": "push",
+   "note": "gameplay: Melty Molten"
+  },
+  {
+   "src": "src/lp4k/lp_32368.mp4",
+   "t": 5.0,
+   "beats": 3,
+   "x": 0.5,
+   "fx": "push",
+   "note": "ending: cosmic swirl",
+   "fit": 0.5
+  },
+  {
+   "src": "src/lp4k/lp_32134.mp4",
+   "t": 5.0,
+   "beats": 3,
+   "x": 0.5,
+   "fx": "push",
+   "note": "gameplay: Bowser on the sun"
+  },
+  {
+   "src": "src/lp4k/lp_39386.mp4",
+   "t": 7.2,
+   "beats": 3,
+   "x": 0.5,
+   "fx": "push",
+   "note": "cutscene: Rosalina's observatory",
+   "fit": 0.5
+  },
+  {
+   "src": "src/lp4k/lp_32450.mp4",
+   "t": 3.0,
+   "beats": 5,
+   "x": 0.5,
+   "fx": "push",
+   "note": "finale: birds over Peach's castle"
+  }
+ ],
+ "intro_clip": {
+  "src": "src/lp4k/lp_108.mp4",
+  "t": 5.5,
+  "x": 0.5,
+  "zoom": 1.0,
+  "dim": 0.8,
+  "fit": 1,
+  "note": "opening: comet over the Star Festival"
+ },
+ "black_hold": 1.1,
+ "music_fade": 1.9,
+ "max_src_h": 1920,
+ "transition": {
+  "type": "dissolve",
+  "dur": 0.2
+ },
+ "grade": {
+  "glow": 0.45,
+  "warm": 0.06,
+  "lift": 0.05
+ },
+ "style_note": "\"Beauty of\" style (see references/axroneditsss_brawl_beauty.md): half cutscenes, half gameplay, dissolves, glow, no text",
+ "fit": 0.72,
+ "push": 0.03,
+ "cut_lead": 0.05
+}

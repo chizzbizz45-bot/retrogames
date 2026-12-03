@@ -1,0 +1,123 @@
+{
+ "game": "Super Mario Galaxy (Wii, 2007)",
+ "files": [
+  {
+   "path": "music/gusty_garden.mp3",
+   "url": "https://archive.org/download/mariogalaxyOST/1-17%20-%20Gusty%20Garden%20Galaxy.mp3",
+   "what": "Gusty Garden Galaxy (drop at 96.77s)"
+  },
+  {
+   "path": "src/lp4k/lp_6.mp4",
+   "url": "https://archive.org/download/switch-longplay-super-mario-galaxy/Switch_Longplay_Super_Mario_Galaxy.mp4",
+   "start": 0,
+   "duration": 12,
+   "what": "Switch 4K longplay (Mario Galaxy 1 in 3D All-Stars), around 6s"
+  },
+  {
+   "path": "src/lp4k/lp_108.mp4",
+   "url": "https://archive.org/download/switch-longplay-super-mario-galaxy/Switch_Longplay_Super_Mario_Galaxy.mp4",
+   "start": 102,
+   "duration": 12,
+   "what": "Switch 4K longplay (Mario Galaxy 1 in 3D All-Stars), around 108s"
+  },
+  {
+   "path": "src/lp4k/lp_174.mp4",
+   "url": "https://archive.org/download/switch-longplay-super-mario-galaxy/Switch_Longplay_Super_Mario_Galaxy.mp4",
+   "start": 168,
+   "duration": 12,
+   "what": "Switch 4K longplay (Mario Galaxy 1 in 3D All-Stars), around 174s"
+  },
+  {
+   "path": "src/lp4k/lp_272.mp4",
+   "url": "https://archive.org/download/switch-longplay-super-mario-galaxy/Switch_Longplay_Super_Mario_Galaxy.mp4",
+   "start": 266,
+   "duration": 12,
+   "what": "Switch 4K longplay (Mario Galaxy 1 in 3D All-Stars), around 272s"
+  },
+  {
+   "path": "src/lp4k/lp_332.mp4",
+   "url": "https://archive.org/download/switch-longplay-super-mario-galaxy/Switch_Longplay_Super_Mario_Galaxy.mp4",
+   "start": 326,
+   "duration": 12,
+   "what": "Switch 4K longplay (Mario Galaxy 1 in 3D All-Stars), around 332s"
+  },
+  {
+   "path": "src/lp4k/lp_384.mp4",
+   "url": "https://archive.org/download/switch-longplay-super-mario-galaxy/Switch_Longplay_Super_Mario_Galaxy.mp4",
+   "start": 378,
+   "duration": 12,
+   "what": "Switch 4K longplay (Mario Galaxy 1 in 3D All-Stars), around 384s"
+  },
+  {
+   "path": "src/lp4k/lp_553.mp4",
+   "url": "https://archive.org/download/switch-longplay-super-mario-galaxy/Switch_Longplay_Super_Mario_Galaxy.mp4",
+   "start": 547,
+   "duration": 12,
+   "what": "Switch 4K longplay (Mario Galaxy 1 in 3D All-Stars), around 553s"
+  },
+  {
+   "path": "src/lp4k/lp_1092.mp4",
+   "url": "https://archive.org/download/switch-longplay-super-mario-galaxy/Switch_Longplay_Super_Mario_Galaxy.mp4",
+   "start": 1086,
+   "duration": 12,
+   "what": "Switch 4K longplay (Mario Galaxy 1 in 3D All-Stars), around 1092s"
+  },
+  {
+   "path": "src/lp4k/lp_9787.mp4",
+   "url": "https://archive.org/download/switch-longplay-super-mario-galaxy/Switch_Longplay_Super_Mario_Galaxy.mp4",
+   "start": 9781,
+   "duration": 12,
+   "what": "Switch 4K longplay (Mario Galaxy 1 in 3D All-Stars), around 9787s"
+  },
+  {
+   "path": "src/lp4k/lp_14080.mp4",
+   "url": "https://archive.org/download/switch-longplay-super-mario-galaxy/Switch_Longplay_Super_Mario_Galaxy.mp4",
+   "start": 14074,
+   "duration": 12,
+   "what": "Switch 4K longplay (Mario Galaxy 1 in 3D All-Stars), around 14080s"
+  },
+  {
+   "path": "src/lp4k/lp_22801.mp4",
+   "url": "https://archive.org/download/switch-longplay-super-mario-galaxy/Switch_Longplay_Super_Mario_Galaxy.mp4",
+   "start": 22795,
+   "duration": 12,
+   "what": "Switch 4K longplay (Mario Galaxy 1 in 3D All-Stars), around 22801s"
+  },
+  {
+   "path": "src/lp4k/lp_29540.mp4",
+   "url": "https://archive.org/download/switch-longplay-super-mario-galaxy/Switch_Longplay_Super_Mario_Galaxy.mp4",
+   "start": 29534,
+   "duration": 12,
+   "what": "Switch 4K longplay (Mario Galaxy 1 in 3D All-Stars), around 29540s"
+  },
+  {
+   "path": "src/lp4k/lp_32134.mp4",
+   "url": "https://archive.org/download/switch-longplay-super-mario-galaxy/Switch_Longplay_Super_Mario_Galaxy.mp4",
+   "start": 32128,
+   "duration": 12,
+   "what": "Switch 4K longplay (Mario Galaxy 1 in 3D All-Stars), around 32134s"
+  },
+  {
+   "path": "src/lp4k/lp_32368.mp4",
+   "url": "https://archive.org/download/switch-longplay-super-mario-galaxy/Switch_Longplay_Super_Mario_Galaxy.mp4",
+   "start": 32362,
+   "duration": 12,
+   "what": "Switch 4K longplay (Mario Galaxy 1 in 3D All-Stars), around 32368s"
+  },
+  {
+   "path": "src/lp4k/lp_32450.mp4",
+   "url": "https://archive.org/download/switch-longplay-super-mario-galaxy/Switch_Longplay_Super_Mario_Galaxy.mp4",
+   "start": 32444,
+   "duration": 12,
+   "what": "Switch 4K longplay (Mario Galaxy 1 in 3D All-Stars), around 32450s"
+  },
+  {
+   "path": "src/lp4k/lp_39386.mp4",
+   "url": "https://archive.org/download/switch-longplay-super-mario-galaxy/Switch_Longplay_Super_Mario_Galaxy.mp4",
+   "start": 39380,
+   "duration": 12,
+   "what": "Switch 4K longplay (Mario Galaxy 1 in 3D All-Stars), around 39386s"
+  }
+ ],
+ "logo_note": "Logo: run python3 make_logo.py in this folder after tools/fetch.py (colour matte of the title screen at lp_6 t=3.0)."
+}
