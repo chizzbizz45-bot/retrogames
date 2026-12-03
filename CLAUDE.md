@@ -15,6 +15,11 @@ in the house style below, then send the owner the MP4.
   drop (a big rise in loudness, at a strong onset) lands at `pre_drop`.
 - Footage: **mostly real gameplay**. One or two iconic trailer shots are welcome,
   usually at the start, plus a trailer "group shot" as the finale.
+- **Framing: never cut off a subject.** When a shot has more than one focus (two
+  characters, a fighter and a boss), zoom out until all of them are fully in frame: lower
+  that clip's `fit` (0.34 shows nearly the whole 16:9 frame as a band over the blurred
+  fill) and centre `x` between them. Check every multi-character shot in the draft frames.
+  Applies to every style, not just "beauty of".
 - Pacing: 2–4 beats per clip, about 13 clips. Cuts must land on the real beats,
   which render.py's `beat_grid()` handles. Don't go back to a fixed BPM grid:
   live music drifts.

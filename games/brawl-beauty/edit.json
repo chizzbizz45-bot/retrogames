@@ -76,12 +76,10 @@
    "src": "src/sse/sse_1374.mkv",
    "t": 5.4,
    "beats": 3,
-   "x": [
-    0.45,
-    0.6
-   ],
+   "x": 0.5,
    "fx": "push",
-   "note": "cutscene: Pit and Mario"
+   "note": "cutscene: Pit and Mario",
+   "fit": 0.34
   },
   {
    "src": "src/gameplay_hd.mp4",
@@ -95,12 +93,10 @@
    "src": "src/sse/sse_1350.mkv",
    "t": 5.4,
    "beats": 3,
-   "x": [
-    0.35,
-    0.55
-   ],
+   "x": 0.48,
    "fx": "push",
-   "note": "cutscene: Link and Yoshi"
+   "note": "cutscene: Link and Yoshi",
+   "fit": 0.34
   },
   {
    "src": "src/lp/lp_1920.mp4",
