@@ -1,0 +1,118 @@
+{
+ "game": "Super Smash Bros. Brawl (Wii, 2008)",
+ "files": [
+  {
+   "path": "src/e3_2006_480p60.mp4",
+   "url": "https://archive.org/download/ssbb_e3_2006_large/ssbb_e3_2006_large.mp4",
+   "what": "E3 2006 reveal trailer, 480p60"
+  },
+  {
+   "path": "src/gameplay_hd.mp4",
+   "url": "https://archive.org/download/dolphin-clip-082820261/DolphinClip082820261.mp4",
+   "what": "HD Dolphin gameplay + opening movie ending"
+  },
+  {
+   "path": "music/main_theme.mp3",
+   "url": "https://archive.org/download/super-smash-bros.-brawl-music-vault/X01%20Super%20Smash%20Bros.%20Brawl%20Main%20Theme.mp3",
+   "what": "Brawl Main Theme (drop at 82.55s)"
+  },
+  {
+   "path": "src/sse/sse_12.mkv",
+   "url": "https://archive.org/download/youtube-HiRGbwHkIgo/HiRGbwHkIgo.webm",
+   "start": 6,
+   "duration": 12,
+   "what": "Subspace Emissary cutscenes (4K AI-upscaled fan upload), around 12s"
+  },
+  {
+   "path": "src/sse/sse_504.mkv",
+   "url": "https://archive.org/download/youtube-HiRGbwHkIgo/HiRGbwHkIgo.webm",
+   "start": 498,
+   "duration": 12,
+   "what": "Subspace Emissary cutscenes (4K AI-upscaled fan upload), around 504s"
+  },
+  {
+   "path": "src/sse/sse_2160.mkv",
+   "url": "https://archive.org/download/youtube-HiRGbwHkIgo/HiRGbwHkIgo.webm",
+   "start": 2154,
+   "duration": 12,
+   "what": "Subspace Emissary cutscenes (4K AI-upscaled fan upload), around 2160s"
+  },
+  {
+   "path": "src/sse/sse_624.mkv",
+   "url": "https://archive.org/download/youtube-HiRGbwHkIgo/HiRGbwHkIgo.webm",
+   "start": 618,
+   "duration": 12,
+   "what": "Subspace Emissary cutscenes (4K AI-upscaled fan upload), around 624s"
+  },
+  {
+   "path": "src/sse/sse_1374.mkv",
+   "url": "https://archive.org/download/youtube-HiRGbwHkIgo/HiRGbwHkIgo.webm",
+   "start": 1368,
+   "duration": 12,
+   "what": "Subspace Emissary cutscenes (4K AI-upscaled fan upload), around 1374s"
+  },
+  {
+   "path": "src/sse/sse_1350.mkv",
+   "url": "https://archive.org/download/youtube-HiRGbwHkIgo/HiRGbwHkIgo.webm",
+   "start": 1344,
+   "duration": 12,
+   "what": "Subspace Emissary cutscenes (4K AI-upscaled fan upload), around 1350s"
+  },
+  {
+   "path": "src/sse/sse_1170.mkv",
+   "url": "https://archive.org/download/youtube-HiRGbwHkIgo/HiRGbwHkIgo.webm",
+   "start": 1164,
+   "duration": 12,
+   "what": "Subspace Emissary cutscenes (4K AI-upscaled fan upload), around 1170s"
+  },
+  {
+   "path": "src/sse/sse_2292.mkv",
+   "url": "https://archive.org/download/youtube-HiRGbwHkIgo/HiRGbwHkIgo.webm",
+   "start": 2286,
+   "duration": 12,
+   "what": "Subspace Emissary cutscenes (4K AI-upscaled fan upload), around 2292s"
+  },
+  {
+   "path": "src/sse/sse_2346.mkv",
+   "url": "https://archive.org/download/youtube-HiRGbwHkIgo/HiRGbwHkIgo.webm",
+   "start": 2340,
+   "duration": 12,
+   "what": "Subspace Emissary cutscenes (4K AI-upscaled fan upload), around 2346s"
+  },
+  {
+   "path": "src/sse/sse_2388.mkv",
+   "url": "https://archive.org/download/youtube-HiRGbwHkIgo/HiRGbwHkIgo.webm",
+   "start": 2382,
+   "duration": 12,
+   "what": "Subspace Emissary cutscenes (4K AI-upscaled fan upload), around 2388s"
+  },
+  {
+   "path": "src/sse/sse_2472.mkv",
+   "url": "https://archive.org/download/youtube-HiRGbwHkIgo/HiRGbwHkIgo.webm",
+   "start": 2466,
+   "duration": 12,
+   "what": "Subspace Emissary cutscenes (4K AI-upscaled fan upload), around 2472s"
+  },
+  {
+   "path": "src/sse/sse_3270.mkv",
+   "url": "https://archive.org/download/youtube-HiRGbwHkIgo/HiRGbwHkIgo.webm",
+   "start": 3264,
+   "duration": 12,
+   "what": "Subspace Emissary cutscenes (4K AI-upscaled fan upload), around 3270s"
+  },
+  {
+   "path": "src/sse/sse_2994.mkv",
+   "url": "https://archive.org/download/youtube-HiRGbwHkIgo/HiRGbwHkIgo.webm",
+   "start": 2988,
+   "duration": 12,
+   "what": "Subspace Emissary cutscenes (4K AI-upscaled fan upload), around 2994s"
+  }
+ ],
+ "logo": {
+  "from": "src/e3_2006_480p60.mp4",
+  "t": 14.8,
+  "thresh": 175,
+  "upscale": 2.5,
+  "out": "art/logo_final.png"
+ }
+}

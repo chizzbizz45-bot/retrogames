@@ -22,6 +22,21 @@ in the house style below, then send the owner the MP4.
   fades out (`end_fade`, `black_hold`, `music_fade`).
 - AI upscaling on (`upscale: "anime"`) for anything below about 900px tall.
 
+## Alternate style: "beauty of" (games/brawl-beauty)
+Made from a reference TikTok the owner liked (@axroneditsss, "the beauty of super
+smash bros brawl"). Use it when asked for that feel; the house style above stays the default.
+- Mostly cinematic close-ups of characters (cutscenes/opening movie), one gameplay shot,
+  a full-cast group shot as the finale. The game's own name cards (FOX, LINK) are a highlight.
+- Clip settings: `fx: "push"` (no punch/flash/shake).
+- Top-level settings: `transition: {"type": "dissolve", "dur": 0.2}` (soft blurred
+  crossfades centred on the beat), `grade: {"glow": 0.45, "warm": 0.06, "lift": 0.05}`,
+  `intro.logo_steps: true` (logo jumps closer on each beat).
+- `max_src_h: 1920` for 4K sources; `fit: 0.62` on a clip shows a wider slice over a
+  blurred fill (for name cards wider than a 9:16 crop). `label: "TEXT"` draws a serif title
+  if the game has no name cards of its own.
+- Breaking down a reference video: rea-video (`rea-video decompose <file> --no-vlm`) gives
+  cut times and tempo; its live-action/AI labels are wrong for game footage, so look at the frames.
+
 ## Workflow
 1. `./setup.sh` (first time in a fresh machine).
 2. Sources. YouTube refuses downloads from cloud machines (a bot check), and

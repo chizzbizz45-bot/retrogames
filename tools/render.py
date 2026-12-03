@@ -265,7 +265,8 @@ def read_clip(c, n_frames):
     vf = []
     if crop:
         vf.append("crop=%d:%d:%d:%d" % tuple(crop))
-    vf += [f"setpts=PTS/{speed}", f"fps={FPS}", "scale=-2:min(ih\\,1080)"]
+    mh = c.get("max_h", CFG.get("max_src_h", 1080))  # keep more of 4K sources: they are cropped to 9:16 after this
+    vf += [f"setpts=PTS/{speed}", f"fps={FPS}", f"scale=-2:min(ih\\,{mh})"]
     # find frame size from a png probe
     info = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(c["t"]), "-i", src, "-frames:v", "1", "-vf", ",".join(vf),
                            "-f", "image2pipe", "-vcodec", "png", "-"], capture_output=True, check=True).stdout
@@ -289,14 +290,26 @@ def read_clip(c, n_frames):
     else:
         xs = [xv] * len(fr)
     crops = np.stack([f[y0:y0 + ch, int(round((sw - cw) * fx)):int(round((sw - cw) * fx)) + cw] for f, fx in zip(fr, xs)])
+    fit = c.get("fit")  # <1: show a wider slice (e.g. a name card) over a blurred fill
+    wide = None
+    if fit:
+        cw2 = min(sw, int(round(cw / fit)))
+        wide = [f[y0:y0 + ch, int(round((sw - cw2) * fx)):int(round((sw - cw2) * fx)) + cw2] for f, fx in zip(fr, xs)]
     model = CFG.get("upscale", "anime")
     ai = bool(model) and ch < CFG.get("upscale_below", 900)
     if ai:
         crops = ai_upscale_cached(c, n_frames, crops, model)
     out = []
     sat = CFG.get("saturation", 1.18)
-    for im in crops:
+    for k, im in enumerate(crops):
         im = cv2.resize(np.ascontiguousarray(im), (W, H), interpolation=cv2.INTER_AREA if ai else cv2.INTER_LANCZOS4)
+        if wide is not None:
+            bg = cv2.GaussianBlur(im, (0, 0), W * 0.03).astype(np.float32) * 0.55
+            fh = int(round(W * wide[k].shape[0] / wide[k].shape[1]))
+            fg = cv2.resize(np.ascontiguousarray(wide[k]), (W, fh), interpolation=cv2.INTER_AREA)
+            y = (H - fh) // 2
+            bg[y:y + fh] = fg
+            im = bg.astype(np.uint8)
         bl = cv2.GaussianBlur(im, (0, 0), 2.0)
         amt = 0.25 if ai else 0.7
         im = cv2.addWeighted(im, 1 + amt, bl, -amt, 0)

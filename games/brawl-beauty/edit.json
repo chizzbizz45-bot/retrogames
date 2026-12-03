@@ -1,0 +1,186 @@
+{
+ "name": "brawl_beauty",
+ "game": "Super Smash Bros. Brawl",
+ "fps": 30,
+ "music": {
+  "file": "music/main_theme.mp3",
+  "drop": 82.55,
+  "gain": 1.0,
+  "bpm": 152
+ },
+ "pre_drop": 2.8,
+ "intro": {
+  "logo_in": 0.75,
+  "rush": 2.25,
+  "logo_steps": true
+ },
+ "intro_bg": [
+  20,
+  30,
+  64
+ ],
+ "voice": null,
+ "logo": "art/logo_final.png",
+ "disc": {
+  "label": "#f5f5f5",
+  "platform": "Wii",
+  "small_print": "NINTENDO  RVL-RSBE-USA"
+ },
+ "crops": {},
+ "end_fade": 0.6,
+ "clips": [
+  {
+   "src": "src/sse/sse_12.mkv",
+   "t": 6.0,
+   "beats": 3,
+   "x": [
+    0.62,
+    0.45
+   ],
+   "fx": "push",
+   "note": "Zelda and Peach in the stadium"
+  },
+  {
+   "src": "src/sse/sse_504.mkv",
+   "t": 4.6,
+   "beats": 3,
+   "x": 0.36,
+   "fx": "push",
+   "note": "Diddy flying with the Peanut Popgun"
+  },
+  {
+   "src": "src/sse/sse_2160.mkv",
+   "t": 8.7,
+   "beats": 3,
+   "x": 0.5,
+   "fx": "push",
+   "note": "Samus helmet"
+  },
+  {
+   "src": "src/sse/sse_624.mkv",
+   "t": 7.05,
+   "beats": 3,
+   "x": 0.5,
+   "fx": "push",
+   "note": "FOX name card",
+   "fit": 0.62
+  },
+  {
+   "src": "src/sse/sse_1374.mkv",
+   "t": 7.4,
+   "beats": 3,
+   "x": 0.45,
+   "fx": "push",
+   "note": "Mario charging"
+  },
+  {
+   "src": "src/sse/sse_1350.mkv",
+   "t": 5.4,
+   "beats": 3,
+   "x": [
+    0.3,
+    0.5
+   ],
+   "fx": "push",
+   "note": "Link and Yoshi"
+  },
+  {
+   "src": "src/sse/sse_1170.mkv",
+   "t": 8.85,
+   "beats": 3,
+   "x": 0.5,
+   "fx": "push",
+   "note": "LINK name card",
+   "fit": 0.62
+  },
+  {
+   "src": "src/gameplay_hd.mp4",
+   "t": 56.0,
+   "beats": 3,
+   "x": 0.33,
+   "zoom": 1.15,
+   "y": 0.4,
+   "fx": "push",
+   "note": "gameplay: Pirate Ship fight",
+   "max_h": 1080
+  },
+  {
+   "src": "src/sse/sse_2292.mkv",
+   "t": 5.65,
+   "beats": 3,
+   "x": 0.45,
+   "fx": "push",
+   "note": "DK roars"
+  },
+  {
+   "src": "src/sse/sse_2346.mkv",
+   "t": 6.36,
+   "beats": 3,
+   "x": 0.5,
+   "fx": "push",
+   "note": "Ice Climbers close-up",
+   "speed": 0.5
+  },
+  {
+   "src": "src/sse/sse_2388.mkv",
+   "t": 5.35,
+   "beats": 3,
+   "x": 0.45,
+   "fx": "push",
+   "note": "Lucario"
+  },
+  {
+   "src": "src/sse/sse_2472.mkv",
+   "t": 9.7,
+   "beats": 2,
+   "x": 0.4,
+   "fx": "push",
+   "note": "Meta Knight",
+   "speed": 0.9
+  },
+  {
+   "src": "src/sse/sse_3270.mkv",
+   "t": 10.0,
+   "beats": 3,
+   "x": 0.45,
+   "fx": "push",
+   "note": "Wario laughing"
+  },
+  {
+   "src": "src/sse/sse_2994.mkv",
+   "t": 5.0,
+   "beats": 5,
+   "x": [
+    0.15,
+    0.85
+   ],
+   "fx": "push",
+   "note": "finale: the whole roster",
+   "speed": 0.8
+  }
+ ],
+ "intro_clip": {
+  "src": "src/gameplay_hd.mp4",
+  "t": 6.45,
+  "x": [
+   0.42,
+   0.72
+  ],
+  "zoom": 1.0,
+  "dim": 0.8,
+  "note": "opening movie: roster lineup at sunset"
+ },
+ "black_hold": 1.1,
+ "music_fade": 1.9,
+ "max_src_h": 1920,
+ "transition": {
+  "type": "dissolve",
+  "dur": 0.2
+ },
+ "grade": {
+  "glow": 0.45,
+  "warm": 0.06,
+  "lift": 0.05
+ },
+ "style_note": "\"Beauty of\" style after an @axroneditsss TikTok: cutscene close-ups, soft dissolves, warm glow, real name cards"
+}
