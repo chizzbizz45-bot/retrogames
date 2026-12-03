@@ -1,0 +1,12 @@
+{
+  "game": "Super Smash Bros. Brawl (Wii, 2008)",
+  "files": [
+    {"path": "src/e3_2006_480p60.mp4", "url": "https://archive.org/download/ssbb_e3_2006_large/ssbb_e3_2006_large.mp4", "what": "E3 2006 reveal trailer, 480p60"},
+    {"path": "src/gameplay_hd.mp4", "url": "https://archive.org/download/dolphin-clip-082820261/DolphinClip082820261.mp4", "what": "HD Dolphin gameplay + opening movie ending"},
+    {"path": "src/lp/lp_1920.mp4", "url": "https://archive.org/download/super-smash-bros.-brawl-nintendo-wii-pal-gameplay-full-game-longplay-complete-th/Super%20Smash%20Bros.%20Brawl%20Nintendo%20Wii%20PAL%20Gameplay%20%28Full%20Game%20Longplay%20Complete%20The%20Game%20With%20Subspace%20Emissary%29.ia.mp4", "start": 1914, "duration": 12, "what": "longplay chunk: Rayquaza"},
+    {"path": "src/lp/lp_7320.mp4", "url": "https://archive.org/download/super-smash-bros.-brawl-nintendo-wii-pal-gameplay-full-game-longplay-complete-th/Super%20Smash%20Bros.%20Brawl%20Nintendo%20Wii%20PAL%20Gameplay%20%28Full%20Game%20Longplay%20Complete%20The%20Game%20With%20Subspace%20Emissary%29.ia.mp4", "start": 7314, "duration": 12, "what": "longplay chunk: desert canyon"},
+    {"path": "src/lp/lp_7770.mp4", "url": "https://archive.org/download/super-smash-bros.-brawl-nintendo-wii-pal-gameplay-full-game-longplay-complete-th/Super%20Smash%20Bros.%20Brawl%20Nintendo%20Wii%20PAL%20Gameplay%20%28Full%20Game%20Longplay%20Complete%20The%20Game%20With%20Subspace%20Emissary%29.ia.mp4", "start": 7764, "duration": 12, "what": "longplay chunk: Galleom"},
+    {"path": "music/main_theme.mp3", "url": "https://archive.org/download/super-smash-bros.-brawl-music-vault/X01%20Super%20Smash%20Bros.%20Brawl%20Main%20Theme.mp3", "what": "Brawl Main Theme (drop at 82.55s)"}
+  ],
+  "logo": {"from": "src/e3_2006_480p60.mp4", "t": 14.8, "thresh": 175, "upscale": 2.5, "out": "art/logo_final.png"}
+}

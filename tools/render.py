@@ -1,0 +1,450 @@
+"""Render a nostalgia edit (9:16 Short) from a game's edit.json.
+
+usage: python3 tools/render.py games/<game> [--preview] [--no-ai]
+  --preview  half resolution (540x960), for quick checks
+  --no-ai    skip AI upscaling (much faster draft)
+
+Timeline
+  0 .. pre_drop      : Wii-style disc spins up, title logo zooms toward the
+                       camera, voice line plays, disc rushes into the screen
+  pre_drop (= drop)  : white flash, title gone, beat-synced gameplay cuts
+  end                : last clip fades to black on the final beat, music fades out over black
+"""
+import json, math, os, subprocess, sys
+import cv2
+import numpy as np
+import librosa
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+
+GDIR = sys.argv[1].rstrip("/")
+PREVIEW = "--preview" in sys.argv
+CFG = json.load(open(f"{GDIR}/edit.json"))
+if "--no-ai" in sys.argv:  # fast drafts: skip Real-ESRGAN
+    CFG["upscale"] = None
+W, H = (540, 960) if PREVIEW else (1080, 1920)
+FPS = CFG.get("fps", 30)
+FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+
+
+def p(rel):
+    return os.path.join(GDIR, rel)
+
+
+def ease_out(x):
+    x = min(max(x, 0.0), 1.0)
+    return 1 - (1 - x) ** 3
+
+
+def ease_in(x):
+    x = min(max(x, 0.0), 1.0)
+    return x ** 3
+
+
+# ---------------------------------------------------------------- music + beats
+def beat_grid():
+    """Cut points on the output timeline: the drop, then the music's real beats.
+
+    Live/orchestral music drifts in tempo, so instead of a fixed BPM grid we use
+    the beats detected in the track, each nudged onto the nearest strong hit.
+    """
+    m = CFG["music"]
+    pre = CFG["pre_drop"]
+    m_start = m["drop"] - pre
+    hop = 256
+    y, sr = librosa.load(p(m["file"]), sr=22050, mono=True, offset=m_start, duration=60)
+    env = librosa.onset.onset_strength(y=y, sr=sr, hop_length=hop)
+    tempo, beats = librosa.beat.beat_track(onset_envelope=env, sr=sr, hop_length=hop, units="time",
+                                           start_bpm=m.get("bpm", 120), tightness=m.get("tightness", 60))
+    on = librosa.onset.onset_detect(onset_envelope=env, sr=sr, hop_length=hop, units="time")
+    st = env[librosa.time_to_frames(on, sr=sr, hop_length=hop)]
+    strong = on[st > np.percentile(st, 55)]
+    grid = [pre]
+    for bt in beats:
+        if bt < pre + 0.2:
+            continue
+        near = strong[np.abs(strong - bt) < 0.09]
+        grid.append(float(near[np.argmin(np.abs(near - bt))]) if len(near) else float(bt))
+    period = float(np.median(np.diff(grid)))
+    while len(grid) < 200:
+        grid.append(grid[-1] + period)
+    return grid, period
+
+
+# ---------------------------------------------------------------- disc artwork
+def make_disc(size):
+    """Printed Wii-style disc with the game's logo, RGBA."""
+    S = size * 2  # supersample
+    R = S // 2
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    c = (R, R)
+    dc = CFG.get("disc", {})
+    label = tuple(int(dc.get("label", "#f4f4f4").lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
+
+    def circ(r, fill):
+        d.ellipse([c[0] - r, c[1] - r, c[0] + r, c[1] + r], fill=fill)
+
+    circ(R - 1, (205, 210, 218, 255))            # outer edge (plastic rim)
+    circ(int(R * 0.985), label + (255,))          # printed label
+    # subtle radial shading on the label
+    shade = Image.new("L", (S, S), 0)
+    sd = ImageDraw.Draw(shade)
+    for i in range(40):
+        rr = int(R * 0.985 * (1 - i / 40))
+        sd.ellipse([R - rr, R - rr, R + rr, R + rr], fill=int(28 * (1 - i / 40) ** 2))
+    img = Image.composite(Image.new("RGBA", (S, S), (150, 155, 165, 255)), img,
+                          Image.eval(shade, lambda v: v))
+    d = ImageDraw.Draw(img)
+    circ(int(R * 0.985), None)
+    # clear hub + stacking ring + hole
+    circ(int(R * 0.30), (200, 206, 214, 255))
+    circ(int(R * 0.29), (226, 230, 236, 255))
+    circ(int(R * 0.215), (175, 182, 192, 255))
+    circ(int(R * 0.205), (236, 239, 243, 255))
+    circ(int(R * 0.155), (190, 196, 205, 255))
+    circ(int(R * 0.075), (0, 0, 0, 0))
+    # logo on the upper half of the label
+    logo = Image.open(p(CFG["logo"])).convert("RGBA")
+    lw = int(R * 1.22)
+    logo = logo.resize((lw, int(logo.height * lw / logo.width)), Image.LANCZOS)
+    img.alpha_composite(logo, (R - lw // 2, int(R * 0.62) - logo.height // 2))
+    # platform text + small print on the lower half
+    plat = dc.get("platform", "Wii")
+    f = ImageFont.truetype(FONT_BOLD, int(R * 0.16))
+    tw = d.textlength(plat, font=f)
+    d.text((R - tw / 2, int(R * 1.38)), plat, font=f, fill=(160, 164, 172, 255))
+    f2 = ImageFont.truetype(FONT_BOLD, int(R * 0.045))
+    small = dc.get("small_print", "")
+    if small:
+        tw = d.textlength(small, font=f2)
+        d.text((R - tw / 2, int(R * 1.62)), small, font=f2, fill=(150, 150, 158, 255))
+    # punch the hole for real
+    mask = Image.new("L", (S, S), 0)
+    md = ImageDraw.Draw(mask)
+    md.ellipse([1, 1, S - 2, S - 2], fill=255)
+    md.ellipse([R - R * 0.075, R - R * 0.075, R + R * 0.075, R + R * 0.075], fill=0)
+    img.putalpha(Image.fromarray(np.minimum(np.array(img.getchannel("A")), np.array(mask))))
+    return img.resize((size, size), Image.LANCZOS)
+
+
+def disc_sheen(size):
+    """Static specular highlight (does not rotate) so the spin reads as shiny."""
+    S = size
+    yy, xx = np.mgrid[0:S, 0:S].astype(np.float32)
+    cx = cy = S / 2
+    ang = np.arctan2(yy - cy, xx - cx)
+    r = np.hypot(xx - cx, yy - cy) / (S / 2)
+    streak = np.exp(-((np.sin(ang - 0.9)) ** 2) / 0.02) + 0.6 * np.exp(-((np.sin(ang + 2.3)) ** 2) / 0.015)
+    a = np.clip(streak * 0.55 * (r < 0.99) * (r > 0.08), 0, 1)
+    # rainbow tint on the rim, like a real disc
+    hue = ((ang / (2 * np.pi)) + 0.5) % 1.0
+    rgb = np.stack([0.5 + 0.5 * np.cos(2 * np.pi * (hue + k / 3)) for k in range(3)], -1)
+    col = 255 * (0.65 + 0.35 * rgb)
+    rim = ((r > 0.93) & (r < 0.99)).astype(np.float32) * 0.35
+    alpha = np.clip(a + rim, 0, 1)
+    return np.dstack([col, alpha * 255]).astype(np.uint8)
+
+
+# ---------------------------------------------------------------- intro frames
+class Intro:
+    def __init__(self):
+        self.ds = int(W * 0.86)
+        self.disc = np.array(make_disc(self.ds)).astype(np.float32) / 255
+        self.sheen = disc_sheen(self.ds).astype(np.float32) / 255
+        logo = Image.open(p(CFG["logo"])).convert("RGBA")
+        self.logo = logo
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        r = np.hypot((xx - W / 2) / W, (yy - H / 2) / H)
+        bg = np.clip(1 - r * 1.6, 0, 1)[..., None]
+        top = np.array(CFG.get("intro_bg", [18, 28, 60]), np.float32)
+        self.bg = (bg * top + (1 - bg) * np.array([4, 5, 10], np.float32)) / 255
+        self.vig = np.clip(1 - r * 1.9, 0, 1)[..., None] * 0.25
+        self.bgclip = read_clip(CFG["intro_clip"], int(CFG["pre_drop"] * FPS) + 2) if CFG.get("intro_clip") else None
+        sh = np.zeros((self.ds + 80, self.ds + 80, 4), np.float32)
+        cv2.circle(sh, ((self.ds + 80) // 2, (self.ds + 80) // 2 + 18), self.ds // 2, (0, 0, 0, 0.75), -1)
+        self.shadow = cv2.GaussianBlur(sh, (0, 0), 22)
+        I = CFG["intro"]
+        self.t_logo, self.t_rush = I["logo_in"], I["rush"]
+
+    def angle(self, t):
+        # spin-up: angular velocity ramps like a drive starting (deg)
+        w0, w1 = 40, 1500
+        T = CFG["pre_drop"]
+        k = min(t / T, 1)
+        return w0 * t + (w1 - w0) * T * (k ** 3) / 3
+
+    def frame(self, t):
+        pre = CFG["pre_drop"]
+        if self.bgclip is not None:
+            i = min(int(round(t * FPS)), len(self.bgclip) - 1)
+            g = self.bgclip[i].astype(np.float32) / 255
+            dim = CFG["intro_clip"].get("dim", 0.55)
+            out = g * (dim + (1 - dim) * self.vig)
+        else:
+            out = self.bg.copy()
+        # disc scale: pop in, then rush toward camera before the drop
+        s = 0.82 + 0.18 * ease_out(t / 0.45)
+        rush = ease_in((t - self.t_rush) / (pre - self.t_rush)) if t > self.t_rush else 0
+        s *= 1 + 3.2 * rush
+        # motion blur: average several rotations when spinning fast
+        a = self.angle(t)
+        da = self.angle(t + 1 / FPS) - a
+        n = int(min(48, max(1, abs(da) / 1.5)))
+        acc = np.zeros_like(self.disc)
+        for i in range(n):
+            M = cv2.getRotationMatrix2D((self.ds / 2, self.ds / 2), a + da * i / n, 1)
+            acc += cv2.warpAffine(self.disc, M, (self.ds, self.ds), flags=cv2.INTER_LINEAR)
+        disc = acc / n
+        sh = self.sheen
+        rgb = disc[..., :3] * (1 - sh[..., 3:]) + sh[..., :3] * sh[..., 3:] * 0.9 + disc[..., :3] * sh[..., 3:] * 0.1
+        rgba = np.dstack([rgb, disc[..., 3]])
+        sz = int(self.ds * s)
+        rgba = cv2.resize(rgba, (sz, sz), interpolation=cv2.INTER_LINEAR)
+        cy = int(H * 0.5 - H * 0.03 * (1 - rush))
+        shd = cv2.resize(self.shadow, (int(self.shadow.shape[1] * s), int(self.shadow.shape[0] * s)))
+        out = paste(out, shd, W // 2, cy)
+        out = paste(out, rgba, W // 2, cy)
+        # title logo zooming toward the screen
+        if t >= self.t_logo:
+            k = (t - self.t_logo) / (pre - self.t_logo)
+            ls = 0.62 + 0.42 * ease_out(min(k * 1.2, 1)) + 0.10 * k
+            pop = 1 + 0.25 * max(0, 1 - (t - self.t_logo) / 0.12)
+            lw = int(W * 0.9 * ls * pop)
+            lg = self.logo.resize((lw, int(self.logo.height * lw / self.logo.width)), Image.LANCZOS)
+            lg = np.array(lg).astype(np.float32) / 255
+            lg[..., 3] *= min(1, (t - self.t_logo) / 0.08)
+            # dark glow behind for legibility
+            glow = cv2.GaussianBlur(lg[..., 3], (0, 0), lw / 40)
+            out = out * (1 - 0.45 * paste_alpha(glow, W, H, W // 2, int(H * 0.42)))[..., None]
+            out = paste(out, lg, W // 2, int(H * 0.42))
+        # brighten toward the flash
+        if rush > 0:
+            out = out + (1 - out) * (rush ** 2) * 0.9
+        return np.clip(out, 0, 1)
+
+
+def paste(base, rgba, cx, cy):
+    h, w = rgba.shape[:2]
+    x0, y0 = cx - w // 2, cy - h // 2
+    bx0, by0 = max(0, x0), max(0, y0)
+    bx1, by1 = min(base.shape[1], x0 + w), min(base.shape[0], y0 + h)
+    if bx1 <= bx0 or by1 <= by0:
+        return base
+    src = rgba[by0 - y0:by1 - y0, bx0 - x0:bx1 - x0]
+    a = src[..., 3:4]
+    base[by0:by1, bx0:bx1] = base[by0:by1, bx0:bx1] * (1 - a) + src[..., :3] * a
+    return base
+
+
+def paste_alpha(alpha, Wd, Hd, cx, cy):
+    out = np.zeros((Hd, Wd), np.float32)
+    h, w = alpha.shape
+    x0, y0 = cx - w // 2, cy - h // 2
+    bx0, by0, bx1, by1 = max(0, x0), max(0, y0), min(Wd, x0 + w), min(Hd, y0 + h)
+    out[by0:by1, bx0:bx1] = alpha[by0 - y0:by1 - y0, bx0 - x0:bx1 - x0]
+    return out
+
+
+# ---------------------------------------------------------------- gameplay clips
+def read_clip(c, n_frames):
+    """Return n_frames uint8 RGB frames (H, W) for a clip, cropped to 9:16.
+
+    x: 0..1 fixed horizontal focus, or "auto" to follow on-screen action.
+    """
+    src = p(c["src"])
+    crop = CFG.get("crops", {}).get(c["src"])  # [w, h, x, y] to strip bars
+    speed = c.get("speed", 1.0)
+    vf = []
+    if crop:
+        vf.append("crop=%d:%d:%d:%d" % tuple(crop))
+    vf += [f"setpts=PTS/{speed}", f"fps={FPS}", "scale=-2:min(ih\\,1080)"]
+    # find frame size from a png probe
+    info = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(c["t"]), "-i", src, "-frames:v", "1", "-vf", ",".join(vf),
+                           "-f", "image2pipe", "-vcodec", "png", "-"], capture_output=True, check=True).stdout
+    sh, sw = cv2.imdecode(np.frombuffer(info, np.uint8), 1).shape[:2]
+    cmd = ["ffmpeg", "-v", "error", "-ss", str(c["t"]), "-i", src, "-t", str(n_frames / FPS * speed + 0.5),
+           "-vf", ",".join(vf), "-an", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+    raw = subprocess.run(cmd, capture_output=True, check=True).stdout
+    fr = np.frombuffer(raw, np.uint8).reshape(-1, sh, sw, 3)
+    if len(fr) < n_frames:
+        fr = np.concatenate([fr, np.repeat(fr[-1:], n_frames - len(fr), 0)])
+    fr = fr[:n_frames]
+    zoom = c.get("zoom", 1.0)
+    ch = int(sh / zoom)
+    cw = min(sw, int(round(ch * 9 / 16)))
+    y0 = int((sh - ch) * c.get("y", 0.5))
+    xv = c.get("x", 0.5)
+    if xv == "auto":
+        xs = focus_track(fr, cw)
+    elif isinstance(xv, list):  # [start, end] slow pan
+        xs = list(np.linspace(xv[0], xv[1], len(fr)))
+    else:
+        xs = [xv] * len(fr)
+    crops = np.stack([f[y0:y0 + ch, int(round((sw - cw) * fx)):int(round((sw - cw) * fx)) + cw] for f, fx in zip(fr, xs)])
+    model = CFG.get("upscale", "anime")
+    ai = bool(model) and ch < CFG.get("upscale_below", 900)
+    if ai:
+        crops = ai_upscale_cached(c, n_frames, crops, model)
+    out = []
+    sat = CFG.get("saturation", 1.18)
+    for im in crops:
+        im = cv2.resize(np.ascontiguousarray(im), (W, H), interpolation=cv2.INTER_AREA if ai else cv2.INTER_LANCZOS4)
+        bl = cv2.GaussianBlur(im, (0, 0), 2.0)
+        amt = 0.25 if ai else 0.7
+        im = cv2.addWeighted(im, 1 + amt, bl, -amt, 0)
+        hsv = cv2.cvtColor(im, cv2.COLOR_RGB2HSV).astype(np.float32)
+        hsv[..., 1] = np.clip(hsv[..., 1] * sat, 0, 255)
+        im = cv2.cvtColor(hsv.astype(np.uint8), cv2.COLOR_HSV2RGB)
+        im = np.clip((im.astype(np.float32) - 128) * 1.06 + 128, 0, 255).astype(np.uint8)
+        out.append(im)
+    return np.stack(out)
+
+
+def ai_upscale_cached(c, n_frames, crops, model):
+    """Real-ESRGAN 4x on the cropped frames, cached on disk per clip."""
+    import hashlib
+    key = hashlib.md5(json.dumps([c, n_frames, crops.shape, model, CFG.get("crops", {}).get(c["src"])],
+                                 sort_keys=True).encode()).hexdigest()[:16]
+    path = p(f"cache/up_{key}.mp4")
+    if os.path.exists(path):
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                             capture_output=True, check=True).stdout
+        return np.frombuffer(raw, np.uint8).reshape(-1, H, W, 3)[:len(crops)]
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import upscale
+    up = upscale.upscale4(crops, model)
+    # store at output size to keep the cache small
+    up = np.stack([cv2.resize(u, (W, H), interpolation=cv2.INTER_AREA) for u in up])
+    os.makedirs(p("cache"), exist_ok=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
+                    "-i", "-", "-c:v", "libx264", "-preset", "fast", "-crf", "10", "-pix_fmt", "yuv444p", path],
+                   input=up.tobytes(), check=True)
+    print(f"  AI-upscaled {len(up)} frames ({c.get('note', c['src'])})", flush=True)
+    return up
+
+
+def focus_track(fr, cw):
+    """Horizontal crop position (0..1) per frame that follows the motion."""
+    n, sh, sw = fr.shape[:3]
+    small = [cv2.cvtColor(cv2.resize(f, (192, int(192 * sh / sw))), cv2.COLOR_RGB2GRAY).astype(np.float32) for f in fr]
+    h = small[0].shape[0]
+    band = slice(int(h * 0.12), int(h * 0.75))  # skip timer/HUD rows
+    cols = np.arange(192, dtype=np.float32)
+    cent = []
+    for i in range(n):
+        a, b = small[max(0, i - 2)], small[min(n - 1, i + 2)]
+        e = np.abs(b - a)[band].sum(0)
+        e = np.maximum(e - np.median(e) * 1.5, 0)
+        cent.append(float((e * cols).sum() / e.sum()) / 192 if e.sum() > 50 else np.nan)
+    cent = np.array(cent)
+    if np.all(np.isnan(cent)):
+        cent[:] = 0.5
+    idx = np.arange(n)
+    ok = ~np.isnan(cent)
+    cent = np.interp(idx, idx[ok], cent[ok])
+    # heavy smoothing so the virtual camera glides instead of jittering
+    k = max(3, int(FPS * 0.6)) | 1
+    pad = np.pad(cent, k, mode="edge")
+    cent = np.convolve(pad, np.ones(k) / k, "same")[k:-k]
+    # median of whole clip blended in keeps it steady on short clips
+    cent = 0.6 * cent + 0.4 * np.median(cent)
+    frac = cw / sw
+    return list(np.clip((cent - frac / 2) / max(1e-6, 1 - frac), 0, 1))
+
+
+def clip_fx(frame, i, n, c):
+    """Per-frame effects: slow push-in, entry punch-zoom and flash."""
+    f = frame.astype(np.float32) / 255
+    k = i / max(1, n - 1)
+    z = 1 + 0.06 * k
+    fx = c.get("fx", "punch")
+    if fx in ("punch", "flash") and i < 4:
+        z += 0.12 * (1 - i / 4)
+    if fx == "shake" and i < 6:
+        dx, dy = (np.random.rand(2) - 0.5) * W * 0.03 * (1 - i / 6)
+    else:
+        dx = dy = 0
+    if z != 1 or dx or dy:
+        M = cv2.getRotationMatrix2D((W / 2, H / 2), 0, z)
+        M[:, 2] += (dx, dy)
+        f = cv2.warpAffine(f, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+    if fx == "flash" and i < 3:
+        f = f + (1 - f) * (0.7 * (1 - i / 3))
+    return f
+
+
+# ---------------------------------------------------------------- main
+def main():
+    pre = CFG["pre_drop"]
+    grid, period = beat_grid()
+    # lay clips on beats
+    segs, bi = [], 0
+    for c in CFG["clips"]:
+        a, b = grid[bi], grid[bi + c["beats"]]
+        segs.append((a, b, c))
+        bi += c["beats"]
+    last_end = segs[-1][1]
+    total = last_end + CFG.get("black_hold", 1.0)
+    print(f"tempo {60 / period:.1f} bpm, {len(segs)} clips, total {total:.2f}s")
+
+    os.makedirs(p("out"), exist_ok=True)
+    name = "preview" if PREVIEW else CFG.get("name", "edit")
+    vtmp = p(f"out/{name}_video.mp4")
+    enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+                            "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "17",
+                            "-pix_fmt", "yuv420p", vtmp], stdin=subprocess.PIPE)
+    intro = Intro()
+    nframes = int(round(total * FPS))
+    fade = CFG.get("end_fade", 0.6)
+    afade = CFG.get("music_fade", 1.8)
+    cache = {}
+    for fi in range(nframes):
+        t = fi / FPS
+        if t < pre:
+            f = intro.frame(t)
+        else:
+            for si, (a, b, c) in enumerate(segs):
+                if a <= t < b or si == len(segs) - 1:
+                    break
+            n = int(round((b - a) * FPS)) + (int(round((total - last_end) * FPS)) + 2 if si == len(segs) - 1 else 0)
+            if si not in cache:
+                cache.clear()
+                cache[si] = read_clip(c, n)
+            i = min(int(round((t - a) * FPS)), len(cache[si]) - 1)
+            f = clip_fx(cache[si][i], i, n, c)
+            # the drop: big white flash out of the intro
+            if t - pre < 0.2:
+                f = f + (1 - f) * (1 - (t - pre) / 0.2)
+            # end: fade to black by the last beat, then hold black
+            if t > last_end - fade:
+                f = f * max(0, (last_end - t) / fade)
+        enc.stdin.write((np.clip(f, 0, 1) * 255).astype(np.uint8).tobytes())
+    enc.stdin.close()
+    enc.wait()
+
+    # ---------------- audio: music window + ducked voice line
+    m = CFG["music"]
+    m_start = m["drop"] - pre
+    v = CFG.get("voice")
+    out = p(f"out/{name}.mp4")
+    inputs = ["-i", vtmp, "-ss", str(m_start), "-t", str(total), "-i", p(m["file"])]
+    mvol = m.get("gain", 1.0)
+    if v:
+        vdur = v["end"] - v["start"]
+        inputs += ["-ss", str(v["start"]), "-t", str(vdur), "-i", p(v["file"])]
+        duck = f"volume='if(between(t,{v['at'] - 0.1},{v['at'] + vdur}),{mvol * v.get('duck', 0.35)},{mvol})':eval=frame"
+        fc = (f"[1:a]{duck},afade=t=out:st={total - afade}:d={afade}:curve=qsin[m];"
+              f"[2:a]afade=t=in:d=0.04,afade=t=out:st={vdur - 0.12}:d=0.12,volume={v.get('gain', 1.4)},"
+              f"adelay={int(v['at'] * 1000)}|{int(v['at'] * 1000)}[v];"
+              f"[m][v]amix=inputs=2:normalize=0,alimiter=limit=0.95[a]")
+    else:
+        fc = f"[1:a]volume={mvol},afade=t=out:st={total - afade}:d={afade}:curve=qsin[a]"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", fc, "-map", "0:v", "-map", "[a]",
+                    "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out],
+                   check=True)
+    os.remove(vtmp)
+    print("wrote", out)
+
+
+if __name__ == "__main__":
+    main()

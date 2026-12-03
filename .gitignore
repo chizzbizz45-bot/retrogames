@@ -1,0 +1,10 @@
+# downloaded/copyrighted media and generated files stay out of the repo
+games/*/src/
+games/*/music/
+games/*/art/
+games/*/out/
+games/*/cache/
+games/*/review/
+models/*.pth
+__pycache__/
+*.words.json
