@@ -31,20 +31,6 @@
    "what": "Subspace Emissary cutscenes (4K AI-upscaled fan upload), around 504s"
   },
   {
-   "path": "src/sse/sse_2160.mkv",
-   "url": "https://archive.org/download/youtube-HiRGbwHkIgo/HiRGbwHkIgo.webm",
-   "start": 2154,
-   "duration": 12,
-   "what": "Subspace Emissary cutscenes (4K AI-upscaled fan upload), around 2160s"
-  },
-  {
-   "path": "src/sse/sse_624.mkv",
-   "url": "https://archive.org/download/youtube-HiRGbwHkIgo/HiRGbwHkIgo.webm",
-   "start": 618,
-   "duration": 12,
-   "what": "Subspace Emissary cutscenes (4K AI-upscaled fan upload), around 624s"
-  },
-  {
    "path": "src/sse/sse_1374.mkv",
    "url": "https://archive.org/download/youtube-HiRGbwHkIgo/HiRGbwHkIgo.webm",
    "start": 1368,
@@ -59,13 +45,6 @@
    "what": "Subspace Emissary cutscenes (4K AI-upscaled fan upload), around 1350s"
   },
   {
-   "path": "src/sse/sse_1170.mkv",
-   "url": "https://archive.org/download/youtube-HiRGbwHkIgo/HiRGbwHkIgo.webm",
-   "start": 1164,
-   "duration": 12,
-   "what": "Subspace Emissary cutscenes (4K AI-upscaled fan upload), around 1170s"
-  },
-  {
    "path": "src/sse/sse_2292.mkv",
    "url": "https://archive.org/download/youtube-HiRGbwHkIgo/HiRGbwHkIgo.webm",
    "start": 2286,
@@ -73,25 +52,11 @@
    "what": "Subspace Emissary cutscenes (4K AI-upscaled fan upload), around 2292s"
   },
   {
-   "path": "src/sse/sse_2346.mkv",
-   "url": "https://archive.org/download/youtube-HiRGbwHkIgo/HiRGbwHkIgo.webm",
-   "start": 2340,
-   "duration": 12,
-   "what": "Subspace Emissary cutscenes (4K AI-upscaled fan upload), around 2346s"
-  },
-  {
    "path": "src/sse/sse_2388.mkv",
    "url": "https://archive.org/download/youtube-HiRGbwHkIgo/HiRGbwHkIgo.webm",
    "start": 2382,
    "duration": 12,
    "what": "Subspace Emissary cutscenes (4K AI-upscaled fan upload), around 2388s"
-  },
-  {
-   "path": "src/sse/sse_2472.mkv",
-   "url": "https://archive.org/download/youtube-HiRGbwHkIgo/HiRGbwHkIgo.webm",
-   "start": 2466,
-   "duration": 12,
-   "what": "Subspace Emissary cutscenes (4K AI-upscaled fan upload), around 2472s"
   },
   {
    "path": "src/sse/sse_3270.mkv",
@@ -106,6 +71,13 @@
    "start": 2988,
    "duration": 12,
    "what": "Subspace Emissary cutscenes (4K AI-upscaled fan upload), around 2994s"
+  },
+  {
+   "path": "src/lp/lp_1920.mp4",
+   "url": "https://archive.org/download/super-smash-bros.-brawl-nintendo-wii-pal-gameplay-full-game-longplay-complete-th/Super%20Smash%20Bros.%20Brawl%20Nintendo%20Wii%20PAL%20Gameplay%20%28Full%20Game%20Longplay%20Complete%20The%20Game%20With%20Subspace%20Emissary%29.ia.mp4",
+   "start": 1914,
+   "duration": 12,
+   "what": "longplay chunk: Rayquaza"
   }
  ],
  "logo": {

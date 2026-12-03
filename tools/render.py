@@ -290,25 +290,30 @@ def read_clip(c, n_frames):
     else:
         xs = [xv] * len(fr)
     crops = np.stack([f[y0:y0 + ch, int(round((sw - cw) * fx)):int(round((sw - cw) * fx)) + cw] for f, fx in zip(fr, xs)])
-    fit = c.get("fit")  # <1: show a wider slice (e.g. a name card) over a blurred fill
-    wide = None
-    if fit:
+    fit = c.get("fit", CFG.get("fit"))  # <1: zoom out, showing a wider slice over a blurred fill
+    if fit and fit < 1:
         cw2 = min(sw, int(round(cw / fit)))
-        wide = [f[y0:y0 + ch, int(round((sw - cw2) * fx)):int(round((sw - cw2) * fx)) + cw2] for f, fx in zip(fr, xs)]
+        crops = np.stack([f[y0:y0 + ch, int(round((sw - cw2) * fx)):int(round((sw - cw2) * fx)) + cw2]
+                          for f, fx in zip(fr, xs)])
+    else:
+        fit = None
+    oh = H if not fit else int(round(W * crops.shape[1] / crops.shape[2])) // 2 * 2  # output height of the picture
     model = CFG.get("upscale", "anime")
     ai = bool(model) and ch < CFG.get("upscale_below", 900)
     if ai:
-        crops = ai_upscale_cached(c, n_frames, crops, model)
+        crops = ai_upscale_cached(c, n_frames, crops, model, oh)
     out = []
     sat = CFG.get("saturation", 1.18)
     for k, im in enumerate(crops):
-        im = cv2.resize(np.ascontiguousarray(im), (W, H), interpolation=cv2.INTER_AREA if ai else cv2.INTER_LANCZOS4)
-        if wide is not None:
-            bg = cv2.GaussianBlur(im, (0, 0), W * 0.03).astype(np.float32) * 0.55
-            fh = int(round(W * wide[k].shape[0] / wide[k].shape[1]))
-            fg = cv2.resize(np.ascontiguousarray(wide[k]), (W, fh), interpolation=cv2.INTER_AREA)
-            y = (H - fh) // 2
-            bg[y:y + fh] = fg
+        im = cv2.resize(np.ascontiguousarray(im), (W, oh), interpolation=cv2.INTER_AREA if ai else cv2.INTER_LANCZOS4)
+        if fit:
+            # fill above/below with a blurred, darkened, enlarged copy of the same picture
+            bw = int(round(W * H / oh))
+            bg = cv2.resize(cv2.resize(im, (bw // 4, H // 4), interpolation=cv2.INTER_AREA), (bw, H))
+            x0 = (bw - W) // 2
+            bg = cv2.GaussianBlur(bg[:, x0:x0 + W], (0, 0), W * 0.02).astype(np.float32) * 0.5
+            y = (H - oh) // 2
+            bg[y:y + oh] = im
             im = bg.astype(np.uint8)
         bl = cv2.GaussianBlur(im, (0, 0), 2.0)
         amt = 0.25 if ai else 0.7
@@ -321,23 +326,24 @@ def read_clip(c, n_frames):
     return np.stack(out)
 
 
-def ai_upscale_cached(c, n_frames, crops, model):
+def ai_upscale_cached(c, n_frames, crops, model, oh=None):
     """Real-ESRGAN 4x on the cropped frames, cached on disk per clip."""
     import hashlib
-    key = hashlib.md5(json.dumps([c, n_frames, crops.shape, model, CFG.get("crops", {}).get(c["src"])],
+    oh = oh or H
+    key = hashlib.md5(json.dumps([c, n_frames, crops.shape, model, CFG.get("crops", {}).get(c["src"]), oh],
                                  sort_keys=True).encode()).hexdigest()[:16]
     path = p(f"cache/up_{key}.mp4")
     if os.path.exists(path):
         raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
                              capture_output=True, check=True).stdout
-        return np.frombuffer(raw, np.uint8).reshape(-1, H, W, 3)[:len(crops)]
+        return np.frombuffer(raw, np.uint8).reshape(-1, oh, W, 3)[:len(crops)]
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import upscale
     up = upscale.upscale4(crops, model)
     # store at output size to keep the cache small
-    up = np.stack([cv2.resize(u, (W, H), interpolation=cv2.INTER_AREA) for u in up])
+    up = np.stack([cv2.resize(u, (W, oh), interpolation=cv2.INTER_AREA) for u in up])
     os.makedirs(p("cache"), exist_ok=True)
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{oh}", "-r", str(FPS),
                     "-i", "-", "-c:v", "libx264", "-preset", "fast", "-crf", "10", "-pix_fmt", "yuv444p", path],
                    input=up.tobytes(), check=True)
     print(f"  AI-upscaled {len(up)} frames ({c.get('note', c['src'])})", flush=True)
@@ -377,7 +383,7 @@ def clip_fx(frame, i, n, c):
     """Per-frame effects: slow push-in, entry punch-zoom and flash."""
     f = frame.astype(np.float32) / 255
     k = i / max(1, n - 1)
-    z = 1 + 0.06 * k
+    z = 1 + CFG.get("push", 0.06) * k
     fx = c.get("fx", "punch")
     if fx in ("punch", "flash") and i < 4:
         z += 0.12 * (1 - i / 4)
