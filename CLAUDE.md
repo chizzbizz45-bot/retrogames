@@ -12,7 +12,10 @@ in the house style below, then send the owner the MP4.
   idle), or else a very iconic trailer scene. The logo disappears at the drop.
 - **Caption above the title:** every edit sets `"header": "The beauty of"` in edit.json: a
   white serif caption above the logo from the very first frame, so viewers know what the
-  video is right away (the owner's call, Dec 2026, for retention). It fades out at the drop.
+  video is right away (the owner's call, Dec 2026, for retention). It curves around the top
+  of the disc with a dark outline (the owner's request) and fades out at the drop.
+- **Thumbnail:** every render also writes `out/<name>_thumb.png` (the intro just before the
+  rush: big logo, caption, disc). Send it to the owner along with the MP4.
 - **No voice lines.** Music only.
 - Music: the game's own upbeat soundtrack. Pick the window so the strongest
   drop (a big rise in loudness, at a strong onset) lands at `pre_drop`.

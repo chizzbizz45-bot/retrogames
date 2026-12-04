@@ -226,7 +226,8 @@ class Intro:
             lg = np.array(lg).astype(np.float32) / 255
             lg[..., 3] *= min(1, (t - self.t_logo) / 0.08)
             # dark glow behind for legibility
-            glow = cv2.GaussianBlur(lg[..., 3], (0, 0), lw / 40)
+            pd = int(lw / 10)  # room for the blur, so the glow doesn't stop in a box at the logo's edges
+            glow = cv2.GaussianBlur(np.pad(lg[..., 3], pd), (0, 0), lw / 40)
             out = out * (1 - 0.45 * paste_alpha(glow, W, H, W // 2, int(H * 0.42)))[..., None]
             out = paste(out, lg, W // 2, int(H * 0.42))
         # "The beauty of" caption above the title, on screen from the first frame
@@ -243,16 +244,37 @@ class Intro:
 
 
 def header_layer(hd):
-    """Caption drawn above the title logo in the intro. hd: "text" or {"text", "size", "y", "font"}."""
+    """Caption above the title in the intro, curved around the top of the disc, white with a
+    dark outline. hd: "text" or {"text", "size", "font", "outline", "gap", "curve": false, "y"}."""
     if isinstance(hd, str):
         hd = {"text": hd}
     size = int(W * hd.get("size", 0.12))
     font = ImageFont.truetype(hd.get("font", "/usr/share/fonts/truetype/liberation/LiberationSerif-BoldItalic.ttf"), size)
+    stroke = max(2, int(size * hd.get("outline", 0.07)))
+    ink = dict(fill=(255, 255, 255, 255), stroke_width=stroke, stroke_fill=(8, 10, 24, 255))
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    bb = d.textbbox((0, 0), hd["text"], font=font)
-    x, y = (W - (bb[2] - bb[0])) // 2 - bb[0], int(H * hd.get("y", 0.155)) - (bb[1] + bb[3]) // 2
-    d.text((x, y), hd["text"], font=font, fill=(255, 255, 255, 255))
+    text = hd["text"]
+    if hd.get("curve", True):
+        # same geometry as Intro.frame: disc centre and radius at rest
+        cx, cy, R = W / 2, H * 0.5 - H * 0.03, int(W * 0.86) / 2
+        r = R + W * hd.get("gap", 0.03) + size * 0.45        # radius of the letters' centre line
+        adv = [font.getlength(ch) for ch in text]
+        tot = sum(adv)
+        pos = -tot / 2
+        cs = int(size * 2)
+        for ch, a in zip(text, adv):
+            th = (pos + a / 2) / r                               # radians clockwise from the top
+            pos += a
+            if ch == " ":
+                continue
+            g = Image.new("RGBA", (cs, cs), (0, 0, 0, 0))
+            ImageDraw.Draw(g).text((cs / 2, cs / 2), ch, font=font, anchor="mm", **ink)
+            g = g.rotate(-math.degrees(th), resample=Image.BICUBIC)
+            x, y = cx + r * math.sin(th), cy - r * math.cos(th)
+            im.alpha_composite(g, (int(round(x - cs / 2)), int(round(y - cs / 2))))
+    else:
+        d = ImageDraw.Draw(im)
+        d.text((W / 2, int(H * hd.get("y", 0.155))), text, font=font, anchor="mm", **ink)
     a = np.array(im).astype(np.float32) / 255
     return a, cv2.GaussianBlur(a[..., 3], (0, 0), size * 0.12)
 
@@ -569,6 +591,11 @@ def main():
         enc.stdin.write((np.clip(f, 0, 1) * 255).astype(np.uint8).tobytes())
     enc.stdin.close()
     enc.wait()
+    # thumbnail: the intro at its fullest (big logo, caption, disc) just before the rush to the drop
+    tt = CFG.get("thumb_t", CFG["intro"]["rush"] - 0.05)
+    th = (np.clip(grade(intro.frame(tt)), 0, 1) * 255).astype(np.uint8)
+    Image.fromarray(th).save(p(f"out/{name}_thumb.png"))
+    print("wrote", p(f"out/{name}_thumb.png"))
 
     # ---------------- audio: music window + ducked voice line
     m = CFG["music"]
