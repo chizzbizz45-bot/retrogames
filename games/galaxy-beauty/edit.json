@@ -172,5 +172,6 @@
  "style_note": "\"Beauty of\" style (see references/axroneditsss_brawl_beauty.md): half cutscenes, half gameplay, dissolves, glow, no text",
  "fit": 0.72,
  "push": 0.03,
- "cut_lead": 0.05
+ "cut_lead": 0.05,
+ "header": "The beauty of"
 }

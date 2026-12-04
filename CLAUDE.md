@@ -10,6 +10,9 @@ in the house style below, then send the owner the MP4.
   change it for other consoles) with the title logo zooming toward the camera,
   over **the game's opening/attract movie** (the scene the game plays when left
   idle), or else a very iconic trailer scene. The logo disappears at the drop.
+- **Caption above the title:** every edit sets `"header": "The beauty of"` in edit.json: a
+  white serif caption above the logo from the very first frame, so viewers know what the
+  video is right away (the owner's call, Dec 2026, for retention). It fades out at the drop.
 - **No voice lines.** Music only.
 - Music: the game's own upbeat soundtrack. Pick the window so the strongest
   drop (a big rise in loudness, at a strong onset) lands at `pre_drop`.
@@ -64,8 +67,8 @@ smash bros brawl"). Use it when asked for that feel; the house style above stays
 - Top-level settings: `transition: {"type": "dissolve", "dur": 0.2}` (soft blurred
   crossfades centred on the beat), `grade: {"glow": 0.45, "warm": 0.06, "lift": 0.05}`,
   `intro.logo_steps: true` (logo jumps closer on each beat).
-- `max_src_h: 1920` for 4K sources. (`label: "TEXT"` can draw a serif title, but the owner
-  doesn't want text, so leave it off.)
+- `max_src_h: 1920` for 4K sources. (`label: "TEXT"` can draw a serif title on a clip, but the owner
+  doesn't want text on the clips, so leave it off; the intro `header` is the exception.)
 - Breaking down a reference video: rea-video (`rea-video decompose <file> --no-vlm`) gives
   cut times and tempo; its live-action/AI labels are wrong for game footage, so look at the frames.
 

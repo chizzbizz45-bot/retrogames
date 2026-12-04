@@ -170,6 +170,7 @@ class Intro:
         self.shadow = cv2.GaussianBlur(sh, (0, 0), 22)
         I = CFG["intro"]
         self.t_logo, self.t_rush = I["logo_in"], I["rush"]
+        self.header = header_layer(CFG["header"]) if CFG.get("header") else None
 
     def angle(self, t):
         # spin-up: angular velocity ramps like a drive starting (deg)
@@ -228,10 +229,32 @@ class Intro:
             glow = cv2.GaussianBlur(lg[..., 3], (0, 0), lw / 40)
             out = out * (1 - 0.45 * paste_alpha(glow, W, H, W // 2, int(H * 0.42)))[..., None]
             out = paste(out, lg, W // 2, int(H * 0.42))
+        # "The beauty of" caption above the title, on screen from the first frame
+        if self.header is not None:
+            ha, hsh = self.header
+            k = 1 - rush
+            out = out * (1 - 0.55 * k * hsh)[..., None]
+            al = ha[..., 3:] * k
+            out = out * (1 - al) + ha[..., :3] * al
         # brighten toward the flash
         if rush > 0:
             out = out + (1 - out) * (rush ** 2) * 0.9
         return np.clip(out, 0, 1)
+
+
+def header_layer(hd):
+    """Caption drawn above the title logo in the intro. hd: "text" or {"text", "size", "y", "font"}."""
+    if isinstance(hd, str):
+        hd = {"text": hd}
+    size = int(W * hd.get("size", 0.12))
+    font = ImageFont.truetype(hd.get("font", "/usr/share/fonts/truetype/liberation/LiberationSerif-BoldItalic.ttf"), size)
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    bb = d.textbbox((0, 0), hd["text"], font=font)
+    x, y = (W - (bb[2] - bb[0])) // 2 - bb[0], int(H * hd.get("y", 0.155)) - (bb[1] + bb[3]) // 2
+    d.text((x, y), hd["text"], font=font, fill=(255, 255, 255, 255))
+    a = np.array(im).astype(np.float32) / 255
+    return a, cv2.GaussianBlur(a[..., 3], (0, 0), size * 0.12)
 
 
 def paste(base, rgba, cx, cy):
