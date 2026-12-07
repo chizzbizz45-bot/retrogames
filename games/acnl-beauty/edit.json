@@ -75,7 +75,7 @@
  "clips": [
   {
    "src": "src/overview.mkv",
-   "t": 0.6,
+   "t": 0.75,
    "beats": 2,
    "x": 0.5,
    "fx": "push",
@@ -88,11 +88,11 @@
    "x": 0.5,
    "fx": "push",
    "note": "Isabelle walking with the villagers",
-   "fit": 0.5
+   "fit": 0.4
   },
   {
    "src": "src/overview.mkv",
-   "t": 10.0,
+   "t": 10.1,
    "beats": 2,
    "x": 0.5,
    "fx": "push",
@@ -100,16 +100,16 @@
   },
   {
    "src": "src/multiplayer.webm",
-   "t": 0.6,
+   "t": 0.75,
    "beats": 2,
    "x": 0.5,
    "fx": "push",
    "note": "Kapp'n's boat to the island with friends",
-   "fit": 0.5
+   "fit": 0.4
   },
   {
    "src": "src/welcome.webm",
-   "t": 19.0,
+   "t": 19.05,
    "beats": 2,
    "x": 0.5,
    "fx": "push",
@@ -117,12 +117,12 @@
   },
   {
    "src": "src/reasons.webm",
-   "t": 36.0,
+   "t": 36.15,
    "beats": 2,
    "x": 0.5,
    "fx": "push",
    "note": "K.K. Slider DJing at Club LOL",
-   "fit": 0.5
+   "fit": 0.4
   },
   {
    "src": "src/overview.mkv",
@@ -143,7 +143,7 @@
   },
   {
    "src": "src/activities.webm",
-   "t": 17.2,
+   "t": 17.9,
    "beats": 2,
    "x": 0.5,
    "fx": "push",
@@ -159,12 +159,12 @@
   },
   {
    "src": "src/overview.mkv",
-   "t": 16.0,
+   "t": 16.3,
    "beats": 2,
    "x": 0.5,
    "fx": "push",
    "note": "the Roost cafe",
-   "fit": 0.5
+   "fit": 0.4
   },
   {
    "src": "src/welcome.webm",
@@ -176,21 +176,21 @@
   },
   {
    "src": "src/overview.mkv",
-   "t": 22.7,
+   "t": 22.8,
    "beats": 2,
    "x": 0.5,
    "fx": "push",
    "note": "fireworks with the villagers",
-   "fit": 0.5
+   "fit": 0.4
   },
   {
    "src": "src/mayor.webm",
-   "t": 8.0,
+   "t": 8.25,
    "beats": 4,
    "x": 0.5,
    "fx": "push",
    "note": "finale: the bridge ceremony with Isabelle and the whole town",
-   "fit": 0.4
+   "fit": 0.34
   }
  ],
  "intro_clip": {
@@ -215,7 +215,7 @@
   "lift": 0.05
  },
  "style_note": "\"Beauty of\" style (see references/axroneditsss_brawl_beauty.md): town scenery alternating with the characters, 3DS game card intro",
- "fit": 0.72,
+ "fit": 0.5,
  "push": 0.03,
  "cut_lead": 0.05,
  "header": "The beauty of",
