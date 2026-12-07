@@ -131,6 +131,89 @@ def make_disc(size):
     return img.resize((size, size), Image.LANCZOS)
 
 
+def make_card(cw, ch):
+    """Nintendo 3DS game card (front with label art + logo, back with contacts), RGBA images.
+    disc: {"type": "3ds_card", "label_image": "art/....png", "small_print": "CTR-P-EGDE"}"""
+    S = 2  # supersample
+    w, h = cw * S, ch * S
+    dc = CFG.get("disc", {})
+
+    def body(fill):
+        im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        r = int(w * 0.06)
+        d.rounded_rectangle([0, 0, w - 1, h - 1], r, fill=fill)
+        c = int(w * 0.11)                                   # the cut corner, top right
+        d.polygon([(w - c, 0), (w, 0), (w, c)], fill=(0, 0, 0, 0))
+        return im, d
+
+    front, d = body((200, 203, 209, 255))
+    d.rectangle([int(w * 0.10), int(h * 0.035), int(w * 0.80), int(h * 0.075)], fill=(184, 188, 195, 255))  # grip ridge
+    lx0, ly0, lx1, ly1 = int(w * 0.06), int(h * 0.12), int(w * 0.94), int(h * 0.95)
+    lw_, lh_ = lx1 - lx0, ly1 - ly0
+    band = int(lh_ * 0.14)
+    art = Image.new("RGBA", (lw_, lh_), (250, 250, 248, 255))
+    if dc.get("label_image"):
+        li = Image.open(p(dc["label_image"])).convert("RGBA")
+        sc = max(lw_ / li.width, (lh_ - band) / li.height)
+        li = li.resize((int(li.width * sc) + 1, int(li.height * sc) + 1), Image.LANCZOS)
+        ox, oy = (li.width - lw_) // 2, (li.height - (lh_ - band)) // 2
+        art.paste(li.crop((ox, oy, ox + lw_, oy + lh_ - band)), (0, band))
+        # soft white glow behind the logo so it reads over the picture
+        g = Image.new("L", (lw_, lh_), 0)
+        ImageDraw.Draw(g).ellipse([int(lw_ * 0.08), int(lh_ * 0.16), int(lw_ * 0.92), int(lh_ * 0.70)], fill=150)
+        g = g.filter(ImageFilter.GaussianBlur(lw_ * 0.08))
+        art = Image.composite(Image.new("RGBA", (lw_, lh_), (255, 255, 255, 255)), art, g)
+    ad = ImageDraw.Draw(art)
+    ad.rectangle([0, 0, lw_, band], fill=(255, 255, 255, 255))
+    f = ImageFont.truetype(FONT_BOLD, int(band * 0.52))
+    ad.text((int(lw_ * 0.05), band // 2), "Nintendo", font=f, fill=(200, 20, 30, 255), anchor="lm")
+    x3 = int(lw_ * 0.05) + ad.textlength("Nintendo ", font=f)
+    ad.text((x3, band // 2), "3DS", font=f, fill=(40, 40, 44, 255), anchor="lm")
+    if dc.get("small_print"):
+        f2 = ImageFont.truetype(FONT_BOLD, int(band * 0.32))
+        ad.text((int(lw_ * 0.95), band // 2), dc["small_print"], font=f2, fill=(120, 120, 128, 255), anchor="rm")
+    logo = Image.open(p(CFG["logo"])).convert("RGBA")
+    lgw = int(lw_ * 0.86)
+    logo = logo.resize((lgw, int(logo.height * lgw / logo.width)), Image.LANCZOS)
+    art.alpha_composite(logo, ((lw_ - lgw) // 2, int(band + (lh_ - band) * 0.44) - logo.height // 2))
+    m = Image.new("L", (lw_, lh_), 0)
+    ImageDraw.Draw(m).rounded_rectangle([0, 0, lw_ - 1, lh_ - 1], int(w * 0.025), fill=255)
+    front.paste(art, (lx0, ly0), m)
+
+    back, d = body((92, 96, 104, 255))
+    for i in range(14):                                      # contacts
+        x = int(w * (0.10 + i * 0.058))
+        d.rectangle([x, int(h * 0.86), x + int(w * 0.035), int(h * 0.96)], fill=(212, 175, 70, 255))
+    fb = ImageFont.truetype(FONT_BOLD, int(h * 0.09))
+    d.text((w // 2, int(h * 0.42)), "Nintendo", font=fb, fill=(112, 116, 125, 255), anchor="mm")
+    return [np.array(im.resize((cw, ch), Image.LANCZOS)).astype(np.float32) / 255 for im in (front, back)]
+
+
+def card_view(front, back, ang):
+    """The card turned ang degrees about its vertical axis, with perspective; RGBA float, padded."""
+    ch, cw = front.shape[:2]
+    pad = int(cw * 0.25)
+    Wc, Hc = cw + 2 * pad, ch + 2 * pad
+    a = math.radians(ang)
+    ca, sa = math.cos(a), math.sin(a)
+    img = front if ca >= 0 else back[:, ::-1]
+    f = cw * 2.6
+    pts = []
+    for x, y in [(-cw / 2, -ch / 2), (cw / 2, -ch / 2), (cw / 2, ch / 2), (-cw / 2, ch / 2)]:
+        X, Z = x * ca, x * sa
+        k = f / (f + Z)
+        pts.append([Wc / 2 + X * k, Hc / 2 + y * k])
+    if abs(ca) < 0.02:
+        return np.zeros((Hc, Wc, 4), np.float32)
+    src = np.float32([[0, 0], [cw, 0], [cw, ch], [0, ch]])
+    M = cv2.getPerspectiveTransform(src, np.float32(pts))
+    out = cv2.warpPerspective(np.ascontiguousarray(img), M, (Wc, Hc), flags=cv2.INTER_LINEAR)
+    # light falls off as it turns away
+    out[..., :3] *= 0.75 + 0.25 * abs(ca)
+    return out
+
+
 def disc_sheen(size):
     """Static specular highlight (does not rotate) so the spin reads as shiny."""
     S = size
@@ -154,8 +237,13 @@ class Intro:
     def __init__(self, pre_beats=()):
         self.pre_beats = list(pre_beats)
         self.ds = int(W * 0.86)
-        self.disc = np.array(make_disc(self.ds)).astype(np.float32) / 255
-        self.sheen = disc_sheen(self.ds).astype(np.float32) / 255
+        self.card = CFG.get("disc", {}).get("type") == "3ds_card"
+        if self.card:
+            self.cw, self.chh = int(W * 0.74), int(W * 0.70)
+            self.front, self.back = make_card(self.cw, self.chh)
+        else:
+            self.disc = np.array(make_disc(self.ds)).astype(np.float32) / 255
+            self.sheen = disc_sheen(self.ds).astype(np.float32) / 255
         logo = Image.open(p(CFG["logo"])).convert("RGBA")
         self.logo = logo
         yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
@@ -166,11 +254,19 @@ class Intro:
         self.vig = np.clip(1 - r * 1.9, 0, 1)[..., None] * 0.25
         self.bgclip = read_clip(CFG["intro_clip"], int(CFG["pre_drop"] * FPS) + 2) if CFG.get("intro_clip") else None
         sh = np.zeros((self.ds + 80, self.ds + 80, 4), np.float32)
-        cv2.circle(sh, ((self.ds + 80) // 2, (self.ds + 80) // 2 + 18), self.ds // 2, (0, 0, 0, 0.75), -1)
+        if self.card:
+            cv2.rectangle(sh, ((self.ds + 80 - self.cw) // 2, (self.ds + 80 - self.chh) // 2 + 18),
+                          ((self.ds + 80 + self.cw) // 2, (self.ds + 80 + self.chh) // 2 + 18), (0, 0, 0, 0.6), -1)
+        else:
+            cv2.circle(sh, ((self.ds + 80) // 2, (self.ds + 80) // 2 + 18), self.ds // 2, (0, 0, 0, 0.75), -1)
         self.shadow = cv2.GaussianBlur(sh, (0, 0), 22)
         I = CFG["intro"]
         self.t_logo, self.t_rush = I["logo_in"], I["rush"]
-        self.header = header_layer(CFG["header"]) if CFG.get("header") else None
+        # where the caption arcs: over the disc's rim, or a gentler arch over the card's top edge
+        top = H * 0.5 - H * 0.03 - (self.chh / 2 if self.card else self.ds / 2)
+        # ...and above the zooming logo at its largest, so a tall logo never runs into the caption
+        top = min(top, H * 0.42 - W * 0.9 * 1.1 * logo.height / logo.width / 2)
+        self.header = header_layer(CFG["header"], top, None if self.card else self.ds / 2) if CFG.get("header") else None
 
     def angle(self, t):
         # spin-up: angular velocity ramps like a drive starting (deg)
@@ -179,7 +275,7 @@ class Intro:
         k = min(t / T, 1)
         return w0 * t + (w1 - w0) * T * (k ** 3) / 3
 
-    def frame(self, t):
+    def frame(self, t, still=False):
         pre = CFG["pre_drop"]
         if self.bgclip is not None:
             i = min(int(round(t * FPS)), len(self.bgclip) - 1)
@@ -193,19 +289,28 @@ class Intro:
         rush = ease_in((t - self.t_rush) / (pre - self.t_rush)) if t > self.t_rush else 0
         s *= 1 + 3.2 * rush
         # motion blur: average several rotations when spinning fast
-        a = self.angle(t)
-        da = self.angle(t + 1 / FPS) - a
-        n = int(min(48, max(1, abs(da) / 1.5)))
-        acc = np.zeros_like(self.disc)
-        for i in range(n):
-            M = cv2.getRotationMatrix2D((self.ds / 2, self.ds / 2), a + da * i / n, 1)
-            acc += cv2.warpAffine(self.disc, M, (self.ds, self.ds), flags=cv2.INTER_LINEAR)
-        disc = acc / n
-        sh = self.sheen
-        rgb = disc[..., :3] * (1 - sh[..., 3:]) + sh[..., :3] * sh[..., 3:] * 0.9 + disc[..., :3] * sh[..., 3:] * 0.1
-        rgba = np.dstack([rgb, disc[..., 3]])
-        sz = int(self.ds * s)
-        rgba = cv2.resize(rgba, (sz, sz), interpolation=cv2.INTER_LINEAR)
+        a = 0 if still else self.angle(t)
+        da = 0 if still else self.angle(t + 1 / FPS) - a
+        if self.card:
+            # the card turns like a coin (slower than the disc spins), blurred while fast
+            k = CFG["disc"].get("spin", 0.3)
+            a, da = a * k, da * k
+            n = int(min(24, max(1, abs(da) / 3)))
+            rgba = sum(card_view(self.front, self.back, a + da * i / n) for i in range(n)) / n
+            hh, ww = rgba.shape[:2]
+            rgba = cv2.resize(rgba, (int(ww * s), int(hh * s)), interpolation=cv2.INTER_LINEAR)
+        else:
+            n = int(min(48, max(1, abs(da) / 1.5)))
+            acc = np.zeros_like(self.disc)
+            for i in range(n):
+                M = cv2.getRotationMatrix2D((self.ds / 2, self.ds / 2), a + da * i / n, 1)
+                acc += cv2.warpAffine(self.disc, M, (self.ds, self.ds), flags=cv2.INTER_LINEAR)
+            disc = acc / n
+            sh = self.sheen
+            rgb = disc[..., :3] * (1 - sh[..., 3:]) + sh[..., :3] * sh[..., 3:] * 0.9 + disc[..., :3] * sh[..., 3:] * 0.1
+            rgba = np.dstack([rgb, disc[..., 3]])
+            sz = int(self.ds * s)
+            rgba = cv2.resize(rgba, (sz, sz), interpolation=cv2.INTER_LINEAR)
         cy = int(H * 0.5 - H * 0.03 * (1 - rush))
         shd = cv2.resize(self.shadow, (int(self.shadow.shape[1] * s), int(self.shadow.shape[0] * s)))
         out = paste(out, shd, W // 2, cy)
@@ -243,7 +348,7 @@ class Intro:
         return np.clip(out, 0, 1)
 
 
-def header_layer(hd):
+def header_layer(hd, top, R=None):
     """Caption above the title in the intro, curved around the top of the disc, white with a
     dark outline. hd: "text" or {"text", "size", "font", "outline", "gap", "curve": false, "y"}."""
     if isinstance(hd, str):
@@ -255,9 +360,11 @@ def header_layer(hd):
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     text = hd["text"]
     if hd.get("curve", True):
-        # same geometry as Intro.frame: disc centre and radius at rest
-        cx, cy, R = W / 2, H * 0.5 - H * 0.03, int(W * 0.86) / 2
-        r = R + W * hd.get("gap", 0.03) + size * 0.45        # radius of the letters' centre line
+        # letters' centre line: an arc whose top sits just above the shape's top edge (y = top);
+        # around a disc it follows the rim (R), over a card it is a gentler arch
+        ytop = top - W * hd.get("gap", 0.03) - size * 0.45
+        r = (R + W * hd.get("gap", 0.03) + size * 0.45) if R else W * hd.get("radius", 0.85)
+        cx, cy = W / 2, ytop + r
         adv = [font.getlength(ch) for ch in text]
         tot = sum(adv)
         pos = -tot / 2
@@ -593,7 +700,7 @@ def main():
     enc.wait()
     # thumbnail: the intro at its fullest (big logo, caption, disc) just before the rush to the drop
     tt = CFG.get("thumb_t", CFG["intro"]["rush"] - 0.05)
-    th = (np.clip(grade(intro.frame(tt)), 0, 1) * 255).astype(np.uint8)
+    th = (np.clip(grade(intro.frame(tt, still=intro.card)), 0, 1) * 255).astype(np.uint8)
     Image.fromarray(th).save(p(f"out/{name}_thumb.png"))
     print("wrote", p(f"out/{name}_thumb.png"))
 

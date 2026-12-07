@@ -1,0 +1,51 @@
+{
+ "game": "Animal Crossing: New Leaf (3DS, 2013)",
+ "files": [
+  {
+   "path": "src/overview.mkv",
+   "url": "https://archive.org/download/youtube-94vQHRH0ZhU/94vQHRH0ZhU.mkv",
+   "what": "Overview Trailer (UK), 1080p, game inside a 3DS outline"
+  },
+  {
+   "path": "src/mayor.webm",
+   "url": "https://archive.org/download/youtube-A-rdhxKOqJM/A-rdhxKOqJM.webm",
+   "what": "Mayor Trailer (UK), 1080p"
+  },
+  {
+   "path": "src/multiplayer.webm",
+   "url": "https://archive.org/download/youtube-Aa7aUTnw2XE/Aa7aUTnw2XE.webm",
+   "what": "Multiplayer Trailer (UK), 1080p"
+  },
+  {
+   "path": "src/activities.webm",
+   "url": "https://archive.org/download/youtube-MLRO12oyeE0/MLRO12oyeE0.webm",
+   "what": "Activities Trailer (UK), 1080p"
+  },
+  {
+   "path": "src/reasons.webm",
+   "url": "https://archive.org/download/youtube-B8HQt0ARLRE/B8HQt0ARLRE.webm",
+   "what": "Reasons to love New Leaf (UK), 1080p"
+  },
+  {
+   "path": "src/christmas.webm",
+   "url": "https://archive.org/download/youtube-kddzV5wwvyE/kddzV5wwvyE.webm",
+   "what": "Christmas Trailer (UK), 1080p"
+  },
+  {
+   "path": "src/welcome.webm",
+   "url": "https://archive.org/download/youtube-uSGIPIAikZU/uSGIPIAikZU.webm",
+   "what": "Welcome to Animal Crossing: New Leaf (wood-frame trailer), 720p; title card at 23-25s"
+  },
+  {
+   "path": "src/isabelle_sing.webm",
+   "url": "https://archive.org/download/youtube-RD_WjKf2DRQ/RD_WjKf2DRQ.webm",
+   "what": "Isabelle singing, full-screen HD capture"
+  },
+  {
+   "path": "music/main_theme.mp3",
+   "url": "https://archive.org/download/ACNL-OST-v4-MP3/001%20-%20Animal%20Crossing%20New%20Leaf%20%283DS%29%20-%20Main%20Theme.mp3",
+   "what": "Main Theme (melody comes in at 4.25s)"
+  }
+ ],
+ "logo_note": "Logo and card label: run python3 make_logo.py in this folder after tools/fetch.py."
+}

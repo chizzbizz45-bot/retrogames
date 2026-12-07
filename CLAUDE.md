@@ -10,6 +10,10 @@ in the house style below, then send the owner the MP4.
   change it for other consoles) with the title logo zooming toward the camera,
   over **the game's opening/attract movie** (the scene the game plays when left
   idle), or else a very iconic trailer scene. The logo disappears at the drop.
+- **Handheld games get a game card, not a disc:** for 3DS games set
+  `"disc": {"type": "3ds_card", "label_image": "art/label.png", "small_print": "<product code>"}`:
+  a 3DS game card that flips like a coin, with a pretty frame from the footage as its label art
+  (see `games/acnl-beauty`). The caption arches over the card.
 - **Caption above the title:** every edit sets `"header": "The beauty of"` in edit.json: a
   white serif caption above the logo from the very first frame, so viewers know what the
   video is right away (the owner's call, Dec 2026, for retention). It curves around the top
@@ -88,6 +92,9 @@ smash bros brawl"). Use it when asked for that feel; the house style above stays
 3. Contact sheets: `tools/shots.py games/<slug>` for trailers. For gameplay,
    sample frames every few seconds. Look at them and pick moments with big,
    readable action. Avoid menus, text overlays, other games' footage and dark scenes.
+   Official handheld trailers usually show the game inside a 3DS outline or a frame: crop to
+   the screen with `crops` (find it by where pixels change over time; leave out caption text
+   like "Follow us on Twitter" at the bottom). Dialogue boxes count as text: skip those moments.
 4. Logo: find a frame of the title logo on a dark background, then set the
    `sources.json` `logo` entry (`tools/logo_matte.py`). Check it on a colored
    background before using it.

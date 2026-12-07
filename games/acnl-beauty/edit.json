@@ -1,0 +1,223 @@
+{
+ "name": "acnl_beauty",
+ "game": "Animal Crossing: New Leaf",
+ "fps": 30,
+ "music": {
+  "file": "music/main_theme.mp3",
+  "drop": 4.25,
+  "gain": 1.0,
+  "bpm": 96
+ },
+ "pre_drop": 2.8,
+ "intro": {
+  "logo_in": 0.75,
+  "rush": 2.25,
+  "logo_steps": true
+ },
+ "intro_bg": [
+  30,
+  60,
+  40
+ ],
+ "voice": null,
+ "logo": "art/logo_final.png",
+ "disc": {
+  "type": "3ds_card",
+  "label_image": "art/label.png",
+  "small_print": "CTR-P-EGDE",
+  "spin": 0.3
+ },
+ "crops": {
+  "src/overview.mkv": [
+   1383,
+   745,
+   270,
+   126
+  ],
+  "src/mayor.webm": [
+   1383,
+   745,
+   270,
+   126
+  ],
+  "src/multiplayer.webm": [
+   1383,
+   745,
+   270,
+   126
+  ],
+  "src/reasons.webm": [
+   1383,
+   745,
+   270,
+   126
+  ],
+  "src/activities.webm": [
+   1383,
+   745,
+   270,
+   126
+  ],
+  "src/christmas.webm": [
+   1383,
+   745,
+   270,
+   126
+  ],
+  "src/welcome.webm": [
+   880,
+   480,
+   205,
+   110
+  ]
+ },
+ "end_fade": 0.6,
+ "clips": [
+  {
+   "src": "src/overview.mkv",
+   "t": 0.6,
+   "beats": 2,
+   "x": 0.5,
+   "fx": "push",
+   "note": "prologue: the train pulling in"
+  },
+  {
+   "src": "src/mayor.webm",
+   "t": 6.6,
+   "beats": 2,
+   "x": 0.5,
+   "fx": "push",
+   "note": "Isabelle walking with the villagers",
+   "fit": 0.5
+  },
+  {
+   "src": "src/overview.mkv",
+   "t": 10.0,
+   "beats": 2,
+   "x": 0.5,
+   "fx": "push",
+   "note": "cherry blossoms and flower beds"
+  },
+  {
+   "src": "src/multiplayer.webm",
+   "t": 0.6,
+   "beats": 2,
+   "x": 0.5,
+   "fx": "push",
+   "note": "Kapp'n's boat to the island with friends",
+   "fit": 0.5
+  },
+  {
+   "src": "src/welcome.webm",
+   "t": 19.0,
+   "beats": 2,
+   "x": 0.5,
+   "fx": "push",
+   "note": "a house from day to night"
+  },
+  {
+   "src": "src/reasons.webm",
+   "t": 36.0,
+   "beats": 2,
+   "x": 0.5,
+   "fx": "push",
+   "note": "K.K. Slider DJing at Club LOL",
+   "fit": 0.5
+  },
+  {
+   "src": "src/overview.mkv",
+   "t": 6.5,
+   "beats": 2,
+   "x": 0.5,
+   "fx": "push",
+   "note": "autumn woods"
+  },
+  {
+   "src": "src/isabelle_sing.webm",
+   "t": 20.0,
+   "beats": 2,
+   "x": 0.5,
+   "fx": "push",
+   "note": "Isabelle visiting",
+   "fit": 0.34
+  },
+  {
+   "src": "src/activities.webm",
+   "t": 17.2,
+   "beats": 2,
+   "x": 0.5,
+   "fx": "push",
+   "note": "Katrina's fortune circle"
+  },
+  {
+   "src": "src/christmas.webm",
+   "t": 7.5,
+   "beats": 2,
+   "x": 0.5,
+   "fx": "push",
+   "note": "snowman among snowy trees"
+  },
+  {
+   "src": "src/overview.mkv",
+   "t": 16.0,
+   "beats": 2,
+   "x": 0.5,
+   "fx": "push",
+   "note": "the Roost cafe",
+   "fit": 0.5
+  },
+  {
+   "src": "src/welcome.webm",
+   "t": 123.4,
+   "beats": 2,
+   "x": 0.5,
+   "fx": "push",
+   "note": "winter night with the aurora"
+  },
+  {
+   "src": "src/overview.mkv",
+   "t": 22.7,
+   "beats": 2,
+   "x": 0.5,
+   "fx": "push",
+   "note": "fireworks with the villagers",
+   "fit": 0.5
+  },
+  {
+   "src": "src/mayor.webm",
+   "t": 8.0,
+   "beats": 4,
+   "x": 0.5,
+   "fx": "push",
+   "note": "finale: the bridge ceremony with Isabelle and the whole town",
+   "fit": 0.4
+  }
+ ],
+ "intro_clip": {
+  "src": "src/welcome.webm",
+  "t": 3.0,
+  "x": 0.5,
+  "zoom": 1.0,
+  "dim": 0.8,
+  "fit": 1,
+  "note": "a sunny morning in town"
+ },
+ "black_hold": 1.1,
+ "music_fade": 1.9,
+ "max_src_h": 1080,
+ "transition": {
+  "type": "dissolve",
+  "dur": 0.2
+ },
+ "grade": {
+  "glow": 0.45,
+  "warm": 0.06,
+  "lift": 0.05
+ },
+ "style_note": "\"Beauty of\" style (see references/axroneditsss_brawl_beauty.md): town scenery alternating with the characters, 3DS game card intro",
+ "fit": 0.72,
+ "push": 0.03,
+ "cut_lead": 0.05,
+ "header": "The beauty of",
+ "upscale": "anime"
+}
